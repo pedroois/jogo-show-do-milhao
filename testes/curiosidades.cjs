@@ -1,0 +1,10 @@
+// A curiosidade da placa cabe e não deixa uma palavra sozinha embaixo? Mostra as 456 em vários tamanhos de tela. node testes/curiosidades.cjs
+const { E, novo, toca, roda, ate } = require('./nucleo.cjs'), nucleo = require('./nucleo.cjs');
+nucleo.corre({ async 'curiosidades na placa'() {
+  let p; for (const [w, h] of [[390, 844], [375, 553], [430, 932], [844, 390]]) { if (p) await p.context().close();
+    p = await novo(E(6, { tela: 'resultado', ultima: 'a-05-1' }), { w, h }); await toca(p, '#b-entrar'); await ate(p, () => document.body.dataset.fase === 'resultado'); await roda(p, 1500);
+    const r = await p.evaluate(async () => { const banco = await (await fetch('perguntas.json')).json(), s = document.querySelector('#fato span'), b = document.getElementById('b-para'), ruins = []; let sozinhas = 0;
+      for (const q of banco) { s.replaceChildren(); const c = document.createElement('b'); c.textContent = /[.!?…]$/.test(q.a[0]) ? q.a[0] : q.a[0] + '.'; s.append(c, ' ' + DV.cola(q.f)); const L = []; const g = document.createRange(); g.selectNodeContents(s); for (const x of g.getClientRects()) { const u = L.at(-1); if (u && Math.abs(u.y - x.top) < 8) { u.e = Math.min(u.e, x.left); u.d = Math.max(u.d, x.right); } else L.push({ y: x.top, e: x.left, d: x.right }); } const larg = L.map(l => l.d - l.e); if (L.length > 1 && larg.at(-1) < Math.max(...larg) * .3) { sozinhas++; if (ruins.length < 4) ruins.push(q.id + ' sozinha'); } const k = b.getBoundingClientRect(), f = document.getElementById('fato'); if (k.bottom > innerHeight + 1 && !getComputedStyle(document.getElementById('placa')).overflowY.match(/auto|scroll/)) ruins.push(q.id + ' empurrou os botões para fora'); if (f.scrollHeight > f.clientHeight + 2 && getComputedStyle(f).overflowY === 'hidden') ruins.push(q.id + ' cortada'); }
+      return { n: banco.length, sozinhas, ruins }; });
+    console.log(`${w}x${h}: ${r.n} curiosidades, última linha curta em ${r.sozinhas}${r.ruins.length ? ' ' + r.ruins.slice(0, 6).join(', ') : ''}`); nucleo.ok(!r.ruins.some(x => !/sozinha/.test(x)) && r.sozinhas < 8, 'veja acima'); }
+  return p; } });

@@ -1,0 +1,10 @@
+// Roda todas as conferências e resume o resultado: node testes/tudo.mjs. Leva uns 3 minutos. Precisa do Playwright com Chromium.
+import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
+const PORTA = process.env.PORTA || '4190', AQUI = fileURLToPath(new URL('.', import.meta.url)), env = { ...process.env, PORTA };
+const roda = (arquivo, ...a) => new Promise(ok => { const mais = typeof a.at(-1) === 'object' ? a.pop() : {}, p = spawn(process.execPath, [AQUI + arquivo, ...a], { env: { ...env, ...mais } }); let s = ''; for (const c of [p.stdout, p.stderr]) c.on('data', d => { s += d; }); p.on('close', codigo => ok({ nome: [...Object.entries(mais).map(x => x.join('=')), arquivo, ...a].join(' '), codigo, s })); });
+const servidor = spawn(process.execPath, [AQUI + 'servidor.mjs'], { env, stdio: ['ignore', 'pipe', 'inherit'] }); process.on('exit', () => servidor.kill());
+await new Promise((ok, no) => { servidor.stdout.once('data', ok); servidor.once('exit', () => no(new Error(`a porta ${PORTA} está ocupada; escolha outra com PORTA=`))); });
+const partes = (f, de) => Array.from({ length: de }, (_, k) => [f, `${k}/${de}`]);
+const fila = [['perguntas.mjs'], ['plateia.cjs'], ...partes('partida.cjs', 4), ...partes('telas.cjs', 3), ...partes('corridas.cjs', 4), ...partes('conta.cjs', 3), ['cabe.cjs'], ['curiosidades.cjs'], ['macaco.cjs', '7', '900'], ['macaco.cjs', '11', '600', { CONTA: 1 }]]; let ruins = 0, cenarios = 0;
+await Promise.all([0, 1, 2].map(async () => { while (fila.length) { const r = await roda(...fila.shift()); cenarios += (r.s.match(/^ok /gm) || []).length; const linhas = r.s.trim().split('\n'); if (r.codigo) { ruins++; console.log(`FALHA ${r.nome}\n   ${linhas.filter(l => !l.startsWith('ok ')).join('\n   ')}`); } else console.log(`ok    ${r.nome}${/perguntas|cabe/.test(r.nome) ? ': ' + linhas.at(-1) : ''}`); } }));
+console.log(ruins ? `\n${ruins} conferência(s) com falha` : `\nTudo certo: ${cenarios} cenários de jogo, mais as perguntas, a plateia, os tamanhos de tela e o jogo aleatório`); process.exit(ruins ? 1 : 0);

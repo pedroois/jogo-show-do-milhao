@@ -43,3 +43,14 @@ Em `perguntas.json`, cada linha é uma pergunta:
 ```
 
 `n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir.
+
+## Testes
+
+Precisam do Node e do Playwright com o Chromium. Um celular simulado joga partidas inteiras e confere dinheiro, ajudas, relógio, toques apressados, progresso guardado e tamanhos de tela:
+
+```
+npm install --no-save playwright && npx playwright install chromium
+node testes/tudo.mjs
+```
+
+O resultado sai em uns três minutos. Cada arquivo de `testes/` também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
