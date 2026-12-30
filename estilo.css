@@ -53,11 +53,12 @@ h2:focus-visible{outline:0}
 #legendas{position:absolute;left:0;right:0;bottom:12px;padding:0 14px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 #fala{max-width:33ch;font-size:17px;font-weight:650;line-height:1.5;color:#fff;text-wrap:balance}
 #fala>span{background:rgba(0,0,0,.88);padding:.2em .44em .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#fala.medindo{padding:0 .44em}#fala.medindo>span{padding-left:0;padding-right:0;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 #fala i{font-style:normal;opacity:0;animation:surge .01s linear forwards;animation-delay:calc(var(--i)*62ms)}
 #fala.producao{color:var(--sobre)}#fala.producao>span{background:var(--acao)}
 @keyframes surge{to{opacity:1}}
 #ponto{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;max-width:430px;text-align:left;background:#fff;color:#1b1013;border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15px;font-weight:600;line-height:1.28;animation:sobe .3s cubic-bezier(.2,1.2,.4,1)}
-#ponto svg{width:22px;height:22px}
+#ponto svg{width:22px;height:22px}#ponto>:last-child{text-wrap:balance}
 body:not([data-fase=pergunta]) #ponto,.revela #ponto,.coberta #ponto{display:none}
 .baixa #legendas{bottom:3px;padding:0 6px;gap:3px}.baixa #fala{max-width:none;font-size:13.5px}.baixa #ponto{font-size:13px;line-height:1.2;padding:4px 10px}.baixa #legendas:has(#fala>span) #ponto{display:none}
 #slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#fff;opacity:0;pointer-events:none;line-height:.86}
@@ -93,6 +94,9 @@ body:not([data-fase=pergunta]) #ponto,.revela #ponto,.coberta #ponto{display:non
 .logo{display:flex;align-items:center;justify-content:center;font-weight:900;font-stretch:62%;font-size:min(32vw,21vh,170px);line-height:.76;letter-spacing:-.012em;text-transform:uppercase;color:#fff;text-shadow:0 .03em 0 var(--meio),0 .06em 0 var(--fundo);padding-bottom:.05em}
 .logo svg{width:.72em;height:.72em;margin-left:.035em;color:var(--luz);background:var(--fundo);border-radius:50%}
 #slam b.logo{font-size:min(31vw,24vh,190px);line-height:.8}
+/* o nome foi medido para a Archivo: na primeira visita ele espera a fonte por até 1,2 s e, se ela não vier, aparece menor na letra reserva */
+.semletra .logo{scale:.68}.semletra .logo>*{flex:none}.semletra #logo{animation:aguarda 1.2s step-end}
+@keyframes aguarda{from{opacity:0}}
 claude-share:not(:defined){display:none}
 #chamada{font-size:17px;font-weight:550;line-height:1.32;text-align:center;text-wrap:balance;color:#fff}
 #entrada{display:grid;gap:10px}
@@ -143,12 +147,15 @@ claude-share:not(:defined){display:none}
 .segurando .tecla:not([aria-pressed=true]),.segurando #ajudas,.segurando #cab{opacity:.3}
 .segurando .tecla[aria-pressed=true]{animation:treme .09s infinite alternate}
 @keyframes treme{from{transform:translate(-.7px,2px)}to{transform:translate(.7px,2.6px)}}
+#mesa:has(.trava) .tecla:not(.trava):not(.certa):not(.errada),#mesa:has(.trava) #ajudas,#mesa:has(.trava) #cab{opacity:.3}
 .tecla.trava{--p:1;box-shadow:0 0 0 3px var(--luz2)}
 .tecla.certa{background:var(--certo);color:#02240F;box-shadow:0 4px 0 #0C8A4B,0 0 26px 2px rgba(43,229,138,.5);opacity:1;animation:certa .24s 5 alternate}
 .tecla.certa .l{background:#06502A;color:#fff}.tecla.certa .cheia,.tecla.errada .cheia,.tecla.certa .barra,.tecla.errada .barra{display:none}.tecla.certa .t{text-decoration:none}
 @keyframes certa{from{background:#E9FFF3}to{background:var(--certo)}}
 .tecla.errada{background:#3A060D;color:#FFD9D6;box-shadow:inset 0 0 0 3px #FF3B3B;animation:nao .42s}
 .tecla.errada .l{background:#FF3B3B;color:#fff}
+@keyframes chama{25%{transform:translate(-6px,2px)}50%{transform:translate(5px,2px)}75%{transform:translate(-3px,2px)}}
+.tecla.chama{animation:chama .36s}
 @keyframes nao{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .revela .tecla:not(.certa):not(.errada){opacity:.36}.revela #ajudas,.revela #cab{opacity:0}.revela #b-parar{visibility:hidden}.revela #b-naosaber{visibility:hidden}
 #ajudas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px;transition:opacity .2s}
@@ -178,7 +185,7 @@ claude-share:not(:defined){display:none}
 #cofre svg{width:17px;height:17px}
 #cofre.bate{animation:carimba .42s cubic-bezier(.3,1.5,.5,1)}
 @keyframes carimba{from{transform:scale(2.6);opacity:0}}
-#fato{font-size:16px;line-height:1.38;text-align:center;text-wrap:pretty;color:var(--luz2);max-width:48ch;margin:0 auto 4px;min-height:2.7em;display:grid;place-content:center}
+#fato{font-size:16px;line-height:1.38;text-align:center;text-wrap:balance;color:var(--luz2);max-width:48ch;margin:0 auto 4px;min-height:2.7em;display:grid;place-content:center}
 #fato b{color:#fff;font-weight:750}
 #escolhas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #escolhas:has([hidden]){grid-template-columns:1fr}

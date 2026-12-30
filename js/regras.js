@@ -4,7 +4,7 @@ window.DV = window.DV || {};
   const PREMIOS = [0, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 150000, 200000, 300000, 500000, 1000000];
   const EXTENSO = ['nada', 'mil reais', 'dois mil reais', 'cinco mil reais', 'dez mil reais', 'vinte mil reais', 'cinquenta mil reais', 'cem mil reais', 'cento e cinquenta mil reais', 'duzentos mil reais', 'trezentos mil reais', 'quinhentos mil reais', 'um milhão de reais'];
   const ULTIMA = 12;
-  const TEMPO = [0, 40, 40, 40, 45, 45, 45, 50, 50, 50, 60, 60, 75]; // segundos por pergunta
+  const TEMPO = [0, 40, 30, 30, 30, 30, 35, 35, 35, 40, 45, 45, 60]; // segundos por pergunta. A primeira é folgada: nela se aprende a segurar
   const SEGURAR = [0, 550, 600, 650, 750, 850, 950, 1050, 1150, 1300, 1450, 1700, 2300]; // quanto mais vale, mais tempo o dedo precisa ficar firme
   const luzDe = n => n <= 3 ? 0 : n <= 6 ? 1 : n < ULTIMA ? 2 : 3;
   const NB = '\u00a0'; // espaço que não quebra: o “R$” nunca fica sozinho no fim da linha
@@ -15,7 +15,7 @@ window.DV = window.DV || {};
   // “5 a 2”, “30 mil” e “17 anos” não se partem no fim da linha
   const cola = t => t.replace(/(\d) (a|por|x) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=mil|bilh|anos?|m[eê]s|dias?|horas?|minutos?|segundos?|quil|metros?|cent[ií]|cm|graus|reais|d[oó]lar|poleg|mega|por cento)/g, '$1\u00a0').replace(/R\$ (?=\d)/g, 'R$\u00a0');
 
-  const novo = nome => ({ nome, n: 1, ganho: 0, garantido: 0, garantiu: false, ajudas: { corta: 1, plateia: 1, ponto: 1, troca: 1 }, usadas: [], cats: [], tempos: [], perg: null, intervalo: false });
+  const novo = nome => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome, n: 1, ganho: 0, garantido: 0, garantiu: false, ajudas: { corta: 1, plateia: 1, ponto: 1, troca: 1 }, usadas: [], cats: [], tempos: [], perg: null, intervalo: false });
   const embaralha = (a, R = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // Sorteia uma pergunta do degrau, de preferência inédita e de assunto diferente das últimas duas.
