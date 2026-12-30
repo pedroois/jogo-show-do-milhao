@@ -1,7 +1,7 @@
 // Roda todas as conferências e resume o resultado: node testes/tudo.mjs. Leva uns 3 minutos. Precisa do Playwright com Chromium.
 import { spawn } from 'node:child_process'; import { fileURLToPath } from 'node:url';
 const PORTA = process.env.PORTA || '4190', AQUI = fileURLToPath(new URL('.', import.meta.url)), env = { ...process.env, PORTA };
-const roda = (arquivo, ...a) => new Promise(ok => { const mais = typeof a.at(-1) === 'object' ? a.pop() : {}, p = spawn(process.execPath, [AQUI + arquivo, ...a], { env: { ...env, ...mais } }); let s = ''; for (const c of [p.stdout, p.stderr]) c.on('data', d => { s += d; }); p.on('close', codigo => ok({ nome: [...Object.entries(mais).map(x => x.join('=')), arquivo, ...a].join(' '), codigo, s })); });
+const roda = (arquivo, ...a) => new Promise(ok => { const mais = typeof a.at(-1) === 'object' ? a.pop() : {}, p = spawn(process.execPath, [AQUI + arquivo, ...a], { env: { ...env, ...mais } }); let s = ''; for (const c of [p.stdout, p.stderr]) c.on('data', d => { s += d; }); p.on('close', (codigo, sinal) => ok({ nome: [...Object.entries(mais).map(x => x.join('=')), arquivo, ...a].join(' '), codigo: sinal || codigo, s: sinal ? `${s}\nderrubado por ${sinal}` : s })); });
 const servidor = spawn(process.execPath, [AQUI + 'servidor.mjs'], { env, stdio: ['ignore', 'pipe', 'inherit'] }); process.on('exit', () => servidor.kill());
 await new Promise((ok, no) => { servidor.stdout.once('data', ok); servidor.once('exit', () => no(new Error(`a porta ${PORTA} está ocupada; escolha outra com PORTA=`))); });
 const partes = (f, de) => Array.from({ length: de }, (_, k) => [f, `${k}/${de}`]);

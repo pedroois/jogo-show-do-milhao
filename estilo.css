@@ -157,7 +157,7 @@ claude-share:not(:defined){display:none}
 @keyframes chama{25%{transform:translate(-6px,2px)}50%{transform:translate(5px,2px)}75%{transform:translate(-3px,2px)}}
 .tecla.chama{animation:chama .36s}
 @keyframes nao{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-.revela .tecla:not(.certa):not(.errada){opacity:.36}.revela #ajudas,.revela #cab{opacity:0}.revela #b-parar{visibility:hidden}.revela #b-naosaber{visibility:hidden}
+.revela .tecla:not(.certa):not(.errada):not(.trava){opacity:.36}.revela #ajudas,.revela #cab{opacity:0}.revela #b-parar{visibility:hidden}.revela #b-naosaber{visibility:hidden}
 #ajudas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:13px;transition:opacity .2s}
 #ajudas button{min-height:58px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;background:rgba(255,255,255,.1);color:#fff;font-size:14px;font-weight:600;line-height:1.1;transition:background-color .15s,opacity .2s}
 #ajudas svg{width:26px;height:26px}
@@ -306,4 +306,4 @@ dialog .grande{margin-top:14px}dialog .fantasma{margin-top:4px}
   #mesa,#placa,#fim{border-radius:20px 20px 0 0;padding-left:24px;padding-right:24px}#led,#led2{margin:0 -4px;border-radius:2px;top:1px}
   #pergunta{font-size:25px}.tecla{min-height:58px;font-size:20px}#fala{font-size:20px}
 }
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#slam.vai{animation:none!important;opacity:1}#slam.vai b{animation:none!important}#gc.vai{animation:none!important;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition:none!important}#slam.vai{animation:none!important;opacity:1}#slam.vai b{animation:none!important}#gc.vai{animation:none!important;opacity:1}}

@@ -28,14 +28,15 @@
   // ---- um toque vale só para a tela em que começou ----
   // Quem toca depressa para adiantar não aperta sem querer o botão da tela que acabou de chegar.
   // Os botões da placa e do final só aparecem quando já valem, e somem enquanto os toques apressados continuam.
-  let chegada = 0, livre = 0, mostraBotoes, toque = { fase: '', cedo: false, quando: -1e4, valia: false }; // valia: as letras estavam valendo quando o dedo encostou
+  // Já um botão à vista não estica a espera: quem insiste nele seria ignorado para sempre.
+  let chegada = 0, livre = 0, guardou = -1e4, mostraBotoes, toque = { fase: '', cedo: false, quando: -1e4, valia: false }; // valia: as letras estavam valendo quando o dedo encostou
   const assenta = (ms = 350, tela) => { livre = Math.max(livre, performance.now() + ms); if (!tela) return; corpo.classList.add('assentando'); clearTimeout(mostraBotoes); mostraBotoes = setTimeout(() => corpo.classList.remove('assentando'), livre - performance.now()); };
-  document.addEventListener('pointerdown', () => { const t = performance.now(), cedo = t < livre; toque = { fase: corpo.dataset.fase, cedo, quando: t, valia: aceita }; if (cedo) assenta(450, corpo.classList.contains('assentando')); }, { passive: true, capture: true });
+  document.addEventListener('pointerdown', () => { const t = performance.now(), cedo = t < livre; toque = { fase: corpo.dataset.fase, cedo, quando: t, valia: aceita }; if (cedo && corpo.classList.contains('assentando')) assenta(450, true); }, { passive: true, capture: true });
   document.addEventListener('pointerup', () => { toque.quando = performance.now(); }, { passive: true, capture: true });
   document.addEventListener('click', e => { const t = performance.now(), doDedo = e.detail && t - toque.quando < 700; if (doDedo ? toque.cedo || toque.fase !== corpo.dataset.fase : t < livre) { e.stopPropagation(); e.preventDefault(); } }, true);
 
   // ---- telas ----
-  const mede = ja => { const r = $('janela').getBoundingClientRect(); corpo.style.setProperty('--cena', r.height + 'px'); corpo.classList.toggle('baixa', r.height < 200); if (r.width > 10 && r.height > 10) est.mede({ x: r.left, y: r.top, w: r.width, h: r.height }, ja); };
+  const mede = ja => { const r = $('janela').getBoundingClientRect(); corpo.style.setProperty('--cena', r.height + 'px'); corpo.classList.toggle('baixa', r.height < 200); const c = $('fala').firstElementChild; if (c) equilibra($('fala'), c); if (r.width > 10 && r.height > 10) est.mede({ x: r.left, y: r.top, w: r.width, h: r.height }, ja); };
   function fase(nome) { if (corpo.dataset.fase !== nome) { chegada = performance.now(); assenta(chegada - pulou < 500 ? 700 : 350, true); for (const id of ['slam', 'gc']) $(id).classList.remove('vai'); } corpo.dataset.fase = nome; corpo.classList.remove('pressa', 'segurando', 'revela', 'curiosa', 'coberta'); mede(true); }
   function luz(i, ja) { corpo.dataset.faixa = i; est.luz(i, ja); }
   function cabe(el, min = 20) { el.style.fontSize = ''; const pai = el.parentElement.clientWidth; let f = parseFloat(getComputedStyle(el).fontSize); const w = el.scrollWidth; if (w > pai && pai > 40) el.style.fontSize = Math.max(min, Math.floor(f * pai / w * .98)) + 'px'; }
@@ -47,7 +48,7 @@
   let falaN = 0, falaSome;
   // No Safari, o fundo que acompanha cada linha (box-decoration-break: clone) desliga o text-wrap: balance e sobra uma palavra sozinha embaixo.
   // Aqui as quebras são medidas sem esse fundo e depois fixadas.
-  function equilibra(el, caixa) { const quebras = []; let y = null; el.classList.add('medindo'); for (const e of caixa.children) { const t = e.offsetTop; if (y !== null && t - y > 6) quebras.push(e); y = t; } el.classList.remove('medindo'); for (const e of quebras) e.before(document.createElement('br')); }
+  function equilibra(el, caixa) { for (const b of caixa.querySelectorAll('br')) b.remove(); const quebras = []; let y = null; el.classList.add('medindo'); for (const e of caixa.children) { const t = e.offsetTop; if (y !== null && t - y > 6) quebras.push(e); y = t; } el.classList.remove('medindo'); for (const e of quebras) e.before(document.createElement('br')); }
   // Mostra a legenda palavra por palavra. A promessa acaba quando deu tempo de ler (e a voz terminou, se estiver ligada).
   function mostra(texto, producao) {
     const n = ++falaN, el = $('fala'), caixa = cria('span'), palavras = texto.split(' '); clearTimeout(falaSome);
@@ -139,7 +140,7 @@
     if (e.button || dedo) return; if (!aceita) { if (corpo.dataset.fase === 'pergunta' && !corpo.classList.contains('revela') && !curiosa && j.perg && !teclas[i].classList.contains('apagada')) cedinho = { i, e }; return; }
     if (cortada(i)) return; desarma(); if (curiosa) return chuta(i);
     const nova = sel !== i, t = performance.now(), firme = t - marcou > 350; marcou = Math.max(marcou, t); if (nova) considera(i); else if (!M.segurar) { if (firme) trava(i); return; } // com dois toques, um toque duplo sem querer não trava
-    if (!M.segurar) return; try { teclas[i].setPointerCapture(e.pointerId); } catch {} dedo = { i, id: e.pointerId, ini: performance.now(), p: 0, nova };
+    if (!M.segurar) return; try { teclas[i].setPointerCapture(e.pointerId); } catch {} dedo = { i, id: e.pointerId, ini: performance.now(), quando: e.timeStamp, p: 0, nova };
   }
   function ativa(i) { if (!aceita || cortada(i)) return; desarma(); if (curiosa) chuta(i); else if (sel === i) trava(i); else considera(i); }
   function segura(ts) {
@@ -148,8 +149,10 @@
     dedo.p = Math.min(1, t / dura); teclas[dedo.i].style.setProperty('--p', dedo.p); if (dedo.p >= 1) trava(dedo.i);
   }
   const mexe = e => { if (!dedo || e.pointerId !== dedo.id) return; const r = teclas[dedo.i].getBoundingClientRect(), m = 28; if (e.clientX < r.left - m || e.clientX > r.right + m || e.clientY < r.top - m || e.clientY > r.bottom + m) larga(); };
-  const sobe = e => { // um toque curto na letra já marcada: a pessoa acha que basta tocar
-    if (!dedo || e.pointerId !== dedo.id) return; const d = dedo; larga(); if (d.nova || d.p > .22 || !aceita) return; mostra('Um toque só não trava. Segure até a letra encher.', true); S.toque(); relanca(teclas[d.i], 'chama');
+  const LICAO = 'Um toque só não trava. Segure até a letra encher.';
+  const sobe = e => { // um toque curto na letra já marcada: a pessoa acha que basta tocar. O VoiceOver manda o toque inteiro de uma vez, e o click logo atrás trava
+    if (!dedo || e.pointerId !== dedo.id) return; const d = dedo; larga(); if (d.nova || d.p > .22 || !aceita || e.timeStamp - d.quando < 25) return;
+    if ($('fala').textContent !== LICAO) mostra(LICAO, true); S.toque(); teclas[d.i].classList.remove('acende'); relanca(teclas[d.i], 'chama'); // quem insiste consegue ler: a frase não recomeça
   };
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { if (cedinho && cedinho.e.pointerId === e.pointerId) cedinho = null; }, { passive: true, capture: true });
   function larga() {
@@ -207,8 +210,9 @@
     const tem = D.naMao(j), g = $('b-garante'), c = $('cofre'); $('b-segue').textContent = j.n === D.ULTIMA ? 'Ir para o milhão' : `Arriscar por ${D.reais(D.valendo(j))}`; g.hidden = j.garantiu || j.ganho < 3; g.innerHTML = `Garantir ${curto(tem)}<small>fica seu mesmo se errar</small>`; $('b-para').innerHTML = `Parar<small>e levar ${curto(tem)}</small>`; c.hidden = !j.garantido; c.lastElementChild.textContent = `${D.reais(D.seErrar(j))} garantidos`;
   }
   $('b-segue').addEventListener('click', () => { S.toque(); if (corpo.dataset.fase === 'resultado') pergunta(); });
-  $('b-garante').addEventListener('click', () => { if (j.garantiu) return; assenta(600); D.garante(j); salva(); S.carimbo(); botoes(); relanca($('cofre'), 'bate'); est.cam.treme = 4; est.cara('duvida'); diz('garantiu'); });
-  $('b-para').addEventListener('click', () => pedeParar()); $('b-parar').addEventListener('click', () => { if (aceita && !curiosa) pedeParar(); });
+  $('b-garante').addEventListener('click', () => { if (j.garantiu) return; guardou = performance.now(); D.garante(j); salva(); S.carimbo(); botoes(); relanca($('cofre'), 'bate'); est.cam.treme = 4; est.cara('duvida'); diz('garantiu'); });
+  $('b-para').addEventListener('click', () => { if (performance.now() - guardou > 700) pedeParar(); }); // ele toma o lugar do Garantir: o resto de um toque duplo não pode cair aqui
+  $('b-parar').addEventListener('click', () => { if (aceita && !curiosa) pedeParar(); });
 
   // ---- parar ----
   function pedeParar() { S.toque(); larga(); desarma(); const tem = D.reais(D.naMao(j)), cai = j.garantido ? `com ${D.reais(D.seErrar(j))}` : 'sem nada'; $('t-parar').textContent = `Levar ${tem}?`; $('p-parar').textContent = `Se continuar e errar, você sai ${cai}. Se acertar, vai a ${D.reais(D.valendo(j))}.`; $('b-levar').textContent = `Levar ${tem}`; abre('d-parar'); est.cara('duvida'); diz('quase'); }
@@ -284,6 +288,7 @@
     vez++; aceita = curiosa = false; rel.anda = false; dedo = null; S.semCoracao(); S.solta(); S.para(.2); cala(); $('intervalo').hidden = true; j = M.jogo; fase('inicio'); luz(2); est.calma(); est.nivel = 0; est.chuva = 0; est.plano('poster'); est.cara('duvida'); mede(true); P = null;
     const volta = !!j; $('entrada').classList.toggle('volta', volta); $('b-novo').hidden = !volta || j.travada != null; $('b-novo').textContent = 'Começar outro programa'; largar = 0; if (!escreveu) $('nome').value = M.nome; porta();
   }
+  $('logo').addEventListener('animationend', () => { $('logo').style.animation = 'none'; }); // a espera pela fonte vale uma vez só: a capa volta a cada fim de programa
   let falhou = false; function porta() { // o botão grande da capa e a linha de baixo
     const b = $('b-entrar'), r = M.placar[0]; b.disabled = !banco.length && !falhou; b.textContent = banco.length ? (j ? `Continuar, valendo ${D.reais(D.valendo(j))}` : 'Entrar ao vivo') : falhou ? 'Tentar de novo' : 'Abrindo o estúdio…';
     $('recorde').textContent = falhou ? 'As perguntas não chegaram. Confira a internet e toque em tentar de novo.' : j && j.ganho ? `Programa de ${j.nome}: ${D.reais(D.naMao(j))} na mão` : r && r.valor ? `Recorde: ${D.reais(r.valor)}, ${r.nome}` : 'Dinheiro de mentira. Nervoso de verdade.';
@@ -292,7 +297,7 @@
   $('entrada').addEventListener('submit', e => { e.preventDefault(); if (!banco.length) { if (falhou) carrega(); return; } S.liga(); V.acorda(); $('nome').blur(); scrollTo(0, 0); if (M.jogo) return retoma(); entra(($('nome').value.trim().replace(/\s+/g, ' ') || 'Participante').slice(0, 14)); });
   let largar = 0; $('b-novo').addEventListener('click', () => { // com dinheiro na mão, pede dois toques e leva o que ganhou, como quem para
     S.toque(); const tem = j ? D.naMao(j) : 0, t = performance.now(); if (tem && !largar) { largar = t; $('b-novo').textContent = `Encerrar com ${D.reais(tem)}? Toque de novo`; return; } if (tem && t - largar < 450) return;
-    if (tem) encerra('parou'); M.jogo = j = null; salva(); inicio(); assenta(600); $('nome').focus();
+    if (tem) encerra('parou'); M.jogo = j = null; salva(); inicio(); assenta(900); $('nome').focus();
   });
   function retoma() { j = M.jogo; acordado(); est.fol = { s: 0, n: 0, antes: 0 }; if (j.travada != null && j.perg) { const i = j.travada; rel.total = D.TEMPO[j.n]; rel.resta = j.resta || rel.total; luz(D.luzDe(j.n), true); est.calma(); est.nivel = j.n - 1; monta(); fase('pergunta'); topo(); $('pergunta').style.opacity = 1; teclas.forEach((b, k) => { b.classList.remove('apagada'); if (cortada(k)) b.classList.add('cortada'); }); trava(i, true); } else if (j.tela === 'resultado') { luz(D.luzDe(j.ganho), true); est.calma(); est.nivel = j.ganho; resultado(); } else pergunta('retoma'); }
 
@@ -357,5 +362,5 @@
   }
   const hot = window.claude && window.claude.hot; try { if (hot && hot.snapshot) hot.snapshot(() => ({ M: { ...M, vistos: [...vistos], jogo: j && !j.fim ? j : null } })); } catch {}
   if (hot && hot.ready) hot.ready(comeca); else comeca(hot && hot.data);
-  D.jogo = { get calma() { return Math.max(0, livre - performance.now()); }, get j() { return j; }, get P() { return P; }, get aceita() { return aceita; }, rel, M, est };
+  D.jogo = { get calma() { return Math.max(0, livre - performance.now(), guardou + 700 - performance.now()); }, get j() { return j; }, get P() { return P; }, get aceita() { return aceita; }, rel, M, est };
 }
