@@ -8,11 +8,11 @@
   const cria = (tag, classe, texto) => { const e = document.createElement(tag); if (classe) e.className = classe; if (texto != null) e.textContent = texto; return e; };
 
   // ---- memória (aparelho e conta: memoria.js) ----
-  const M = { nome: '', som: true, voz: false, relogio: true, segurar: true, placar: [], vistos: [], jogo: null, quando: 0, ...D.memoria.le() };
+  const M = { nome: '', som: true, voz: false, relogio: true, segurar: true, placar: [], vistos: [], fins: [], jogo: null, quando: 0, ...D.memoria.le() }; // fins: as partidas que já acabaram: [id, quando, certas]
   let vistos = new Set(M.vistos), aoAbrir = { ...M }; // aoAbrir: como a memória estava quando a página abriu
-  const anota = ja => { M.vistos = [...vistos]; M.quando = Date.now(); D.memoria.guarda(M, ja); }; // opções e placar; a partida guardada fica como está
-  const salva = ja => { M.jogo = j && !j.fim ? j : null; anota(ja); }; // um jogo encerrado nunca volta para a memória
-  const ordena = L => L.sort((a, b) => b.valor - a.valor || b.certas - a.certas || a.quando - b.quando).slice(0, 5);
+  const anota = ja => { M.vistos = [...vistos]; M.quando = Math.max(Date.now(), M.quando + 1); D.memoria.guarda(M, ja); }; // opções e placar; a partida guardada fica como está
+  const salva = ja => { if (j && !j.fim) { j.em = Math.max(Date.now(), (j.em || 0) + 1); M.jogo = j; } anota(ja); }; // em: sempre cresce, mesmo que o relógio do aparelho ande para trás. Entre duas cópias da mesma partida, diz qual andou mais
+  const risca = (g, em = Date.now()) => { M.fins = D.memoria.encerradas(M.fins, [[g.id, em, g.ganho]]); if (M.jogo && M.jogo.id === g.id) M.jogo = null; }; // uma cópia atrasada não traz de volta a partida que acabou
 
   // ---- estado da partida ----
   let banco = [], porId = new Map(), j = null, P = null; // j: jogo (regras.js); P: pergunta na tela
@@ -218,7 +218,7 @@
   function pedeParar() { S.toque(); larga(); desarma(); const tem = D.reais(D.naMao(j)), cai = j.garantido ? `com ${D.reais(D.seErrar(j))}` : 'sem nada'; $('t-parar').textContent = `Levar ${tem}?`; $('p-parar').textContent = `Se continuar e errar, você sai ${cai}. Se acertar, vai a ${D.reais(D.valendo(j))}.`; $('b-levar').textContent = `Levar ${tem}`; abre('d-parar'); est.cara('duvida'); diz('quase'); }
   $('b-ficar').addEventListener('click', () => { $('d-parar').close(); diz('ficou'); });
   $('b-levar').addEventListener('click', async () => {
-    const naPergunta = corpo.dataset.fase === 'pergunta'; $('d-parar').close(); const v = ++vez; rel.anda = false; S.para(.1); S.semCoracao(); encerra('parou'); S.carimbo(); S.aplauso(.7); est.cara('sorri'); corpo.classList.remove('pressa');
+    if (!viva()) return; const naPergunta = corpo.dataset.fase === 'pergunta'; $('d-parar').close(); const v = ++vez; rel.anda = false; S.para(.1); S.semCoracao(); encerra('parou'); S.carimbo(); S.aplauso(.7); est.cara('sorri'); corpo.classList.remove('pressa');
     if (!naPergunta) return final(); // na placa, o cheque vem na hora: nenhum botão antigo fica à mão
     curiosa = true; sel = -1; est.anel = { modo: 'cheio', frac: 1 }; corpo.classList.add('curiosa'); $('b-parar').disabled = true; teclas.forEach((_, k) => rotula(k)); aceita = false; await diz('parou'); if (v !== vez) return; aceita = true; est.cara('duvida'); diz('curiosa');
   });
@@ -261,7 +261,7 @@
   let fim = null;
   function encerra(tipo) { // grava na hora: fechar a página não apaga o prêmio
     const valor = tipo === 'venceu' ? 1e6 : tipo === 'errou' ? D.seErrar(j) : D.naMao(j); fim = { tipo, valor, certas: j.ganho, tempo: j.tempos.length ? j.tempos.reduce((a, b) => a + b, 0) / j.tempos.length : 0, ajudas: 4 - Object.values(j.ajudas).reduce((a, b) => a + b, 0), nome: j.nome, perg: j.perg && P, marcada: tipo === 'errou' ? P.a[j.perg.ordem[sel]] : null };
-    const linha = { nome: j.nome, valor, certas: j.ganho, quando: Date.now() }; M.placar = ordena([...M.placar, linha]); fim.linha = linha; j.fim = true; salva(true);
+    const linha = { nome: j.nome, valor, certas: j.ganho, quando: Date.now(), id: j.id }; M.placar = D.memoria.melhores(M.placar, [linha]); fim.linha = linha; j.fim = true; risca(j); salva(true);
   }
   async function vitoria(v) {
     S.vitoria(); treme([60, 40, 60, 40, 200]); est.pisque('#fff', 1); est.suspense(false); est.plano('medio', true); est.cara('surpresa'); await pausa(1500); if (v !== vez) return; // primeiro a tecla acende, depois o estúdio inteiro
@@ -280,7 +280,7 @@
     $('placar').innerHTML = M.placar.length > 1 ? M.placar.map(l => `<li class="${l.quando === f.linha.quando ? 'agora' : ''}"><span>${esc(l.nome)}</span><b>${D.reais(l.valor)}</b></li>`).join('') : ''; $('fim').scrollTop = 0; mede(true); $('fim-titulo').focus({ preventScroll: true });
     S.trilha('tema'); if (f.valor) { setTimeout(() => S.caneta(), 760); setTimeout(() => corpo.dataset.fase === 'final' && S.carimbo(), 2200); } diz({ venceu: 'fimVenceu', parou: 'fimParou', tempo: f.valor ? 'fimZerou' : 'fimCedo', errou: f.valor ? 'fimSalvou' : f.certas ? 'fimPerdeu' : 'fimCedo' }[f.tipo]); j = null;
   }
-  $('b-denovo').addEventListener('click', () => { S.toque(); entra(M.nome || 'Participante'); });
+  $('b-denovo').addEventListener('click', () => { S.toque(); D.memoria.confere(); if (M.jogo && !crua(M.jogo)) return inicio(); /* enquanto o cheque estava na tela, uma partida andou em outro aparelho */ entra(M.nome || 'Participante'); });
   $('b-inicio').addEventListener('click', () => { S.toque(); inicio(); });
 
   // ---- capa ----
@@ -294,10 +294,10 @@
     $('recorde').textContent = falhou ? 'As perguntas não chegaram. Confira a internet e toque em tentar de novo.' : j && j.ganho ? `Programa de ${j.nome}: ${D.reais(D.naMao(j))} na mão` : r && r.valor ? `Recorde: ${D.reais(r.valor)}, ${r.nome}` : 'Dinheiro de mentira. Nervoso de verdade.';
   }
   let escreveu = false; $('nome').addEventListener('input', () => { escreveu = true; }); // a capa pode se redesenhar enquanto a pessoa digita
-  $('entrada').addEventListener('submit', e => { e.preventDefault(); if (!banco.length) { if (falhou) carrega(); return; } S.liga(); V.acorda(); $('nome').blur(); scrollTo(0, 0); if (M.jogo) return retoma(); entra(($('nome').value.trim().replace(/\s+/g, ' ') || 'Participante').slice(0, 14)); });
+  $('entrada').addEventListener('submit', e => { e.preventDefault(); if (!banco.length) { if (falhou) carrega(); return; } S.liga(); V.acorda(); $('nome').blur(); scrollTo(0, 0); D.memoria.confere(); if (M.jogo) return retoma(); entra(($('nome').value.trim().replace(/\s+/g, ' ') || 'Participante').slice(0, 14)); });
   let largar = 0; $('b-novo').addEventListener('click', () => { // com dinheiro na mão, pede dois toques e leva o que ganhou, como quem para
     S.toque(); const tem = j ? D.naMao(j) : 0, t = performance.now(); if (tem && !largar) { largar = t; $('b-novo').textContent = `Encerrar com ${D.reais(tem)}? Toque de novo`; return; } if (tem && t - largar < 450) return;
-    if (tem) encerra('parou'); M.jogo = j = null; salva(); inicio(); assenta(900); $('nome').focus();
+    if (tem) encerra('parou'); else if (j) risca(j); M.jogo = j = null; salva(); inicio(); assenta(900); $('nome').focus();
   });
   function retoma() { j = M.jogo; acordado(); est.fol = { s: 0, n: 0, antes: 0 }; if (j.travada != null && j.perg) { const i = j.travada; rel.total = D.TEMPO[j.n]; rel.resta = j.resta || rel.total; luz(D.luzDe(j.n), true); est.calma(); est.nivel = j.n - 1; monta(); fase('pergunta'); topo(); $('pergunta').style.opacity = 1; teclas.forEach((b, k) => { b.classList.remove('apagada'); if (cortada(k)) b.classList.add('cortada'); }); trava(i, true); } else if (j.tela === 'resultado') { luz(D.luzDe(j.ganho), true); est.calma(); est.nivel = j.ganho; resultado(); } else pergunta('retoma'); }
 
@@ -325,7 +325,7 @@
   S.aoBater = () => est.bate(dedo ? .5 + dedo.p : corpo.dataset.fase === 'suspense' ? .9 : .4);
   document.addEventListener('pointerdown', e => { S.liga(); if (!aceita && !toque.valia && performance.now() - chegada > 250 && !e.target.closest('input,dialog,a,label,#capa,#placa,#fim,#topo')) pular(); }, { passive: true });
   for (const t of ['touchend', 'click']) document.addEventListener(t, () => S.liga(), { passive: true, capture: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { cedinho = null; larga(); fugiu = rel.anda && !aberta() && !curiosa; V.para(); S.dorme(true); if (j && !fimJa() && corpo.dataset.fase !== 'inicio') salva(true); else D.memoria.agora(); } else { D.memoria.agora(); S.dorme(false); est.figK = null; if (j && !fimJa() && corpo.dataset.fase !== 'inicio') acordado(); if (fugiu && aceita) { est.cara('encara'); diz('fugiu'); } fugiu = false; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { cedinho = null; larga(); fugiu = rel.anda && !aberta() && !curiosa; V.para(); S.dorme(true); if (j && !fimJa() && rel.anda) salva(true); else D.memoria.agora(); } else { D.memoria.confere(); S.dorme(false); est.figK = null; if (j && !fimJa() && corpo.dataset.fase !== 'inicio') acordado(); if (fugiu && aceita) { est.cara('encara'); diz('fugiu'); } fugiu = false; } });
   addEventListener('pagehide', () => { if (j && !fimJa() && rel.anda) salva(true); });
   document.addEventListener('keydown', e => {
     if (e.target.matches('input')) return; if (e.repeat && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); return; } if (e.ctrlKey || e.metaKey || e.altKey || aberta()) return; const k = e.key.toUpperCase(), i = 'ABCD'.indexOf(k) >= 0 && k.length === 1 ? 'ABCD'.indexOf(k) : '1234'.indexOf(k);
@@ -335,32 +335,36 @@
 
   // ---- começa ----
   const boa = g => { if (!g || g.fim || !g.ajudas || !(g.n >= 1 && g.n <= D.ULTIMA) || g.ganho !== g.n - 1) return null; if (porId.size && g.perg && !porId.has(g.perg.id)) { g.perg = null; delete g.travada; g.tela = 'pergunta'; } return g; };
-  // A cópia da conta chegou. Na primeira vez vale a mais nova, e placar e perguntas já vistas se somam.
-  // Depois, só interessa o que foi gravado em outra aba ou aparelho, e nada volta para a conta por causa disso: duas telas abertas ficariam se respondendo sem parar.
-  function junta(c, primeira) {
-    if (!c) { if (primeira && (M.placar.length || M.jogo)) anota(); return; } if (!primeira && c.quando <= M.quando) return;
-    const capa = corpo.dataset.fase === 'inicio', CAMPOS = ['nome', 'som', 'voz', 'relogio', 'segurar', 'jogo'], retrato = () => JSON.stringify([M.nome, M.jogo, M.placar]), era = retrato(); c.jogo = boa(c.jogo);
-    if (capa && (!primeira || c.quando > aoAbrir.quando)) for (const k of CAMPOS) if (k in c && (!primeira || M[k] === aoAbrir[k])) M[k] = c[k]; // o que a pessoa acabou de mudar aqui continua valendo
-    // Dinheiro numa partida que este aparelho não conhecia. Se a daqui mal começou, a outra toma o lugar dela na capa. Se a daqui já anda, a outra se encerra com o que tinha na mão.
-    const g = capa ? M.jogo : j, outra = primeira && c.nova && c.jogo && c.jogo.ganho && !(g && g.id === c.jogo.id) ? c.jogo : null, crua = g ? !g.fim && !g.ganho && g.travada == null : capa, volta = outra && crua;
-    if (volta) { M.jogo = outra; M.nome = M.nome || c.nome || ''; } else if (outra) c.placar.push({ nome: outra.nome, valor: D.naMao(outra), certas: outra.ganho, quando: c.quando });
-    M.placar = ordena([...new Map([...c.placar, ...M.placar].map(l => [l.quando + l.nome, l])).values()]); for (const id of c.vistos) if (!porId.size || porId.has(id)) vistos.add(id);
-    const igual = !outra && M.placar.length === c.placar.length && vistos.size === c.vistos.length && CAMPOS.every(k => JSON.stringify(M[k]) === JSON.stringify(c[k]));
-    if (capa && (igual || !primeira)) { M.vistos = [...vistos]; M.quando = c.quando; D.memoria.espelha(M); } else if (primeira && !igual) anota(!!outra);
-    if (!capa) { if (volta) { for (const d of document.querySelectorAll('dialog[open]')) d.close(); inicio(); } return; }
-    estreia = !M.placar.length; V.ligada = M.voz; pintaVoz(); S.cala(!M.som); if (retrato() !== era) inicio();
+  // A cópia da conta chegou: na abertura, ou porque outra aba ou aparelho gravou. Ninguém apaga ninguém:
+  // placar, perguntas vistas e partidas encerradas se somam, e da mesma partida vale a que andou mais. A encerrada só volta se outro aparelho tinha passado do ponto em que ela acabou aqui.
+  const crua = g => !g.ganho && g.travada == null, viva = () => !!j && !j.fim && corpo.dataset.fase !== 'inicio'; // crua: ainda não tem nada a perder
+  function junta(c, velha, primeira) {
+    if (!c) { if (primeira && (M.placar.length || M.jogo)) anota(); return; }
+    const capa = corpo.dataset.fase === 'inicio', emJogo = viva(), retrato = () => JSON.stringify([M.nome, M.jogo, M.placar]), era = retrato();
+    const base = velha || c.quando > aoAbrir.quando && D.memoria.traco(aoAbrir); if (base) for (const k of ['nome', 'som', 'voz', 'relogio', 'segurar']) if (k in c && JSON.stringify(M[k]) === base[k]) M[k] = c[k]; // o que a pessoa mudou aqui continua valendo
+    M.fins = D.memoria.encerradas(c.fins, M.fins); M.placar = D.memoria.melhores(c.placar, M.placar); vistos = new Set([...c.vistos, ...vistos]); M.vistos = [...vistos]; M.quando = Math.max(M.quando, c.quando);
+    const segue = g => g && !M.fins.some(x => x[0] === g.id && x[2] >= g.ganho) ? g : null, eu = segue(emJogo ? j : M.jogo), ela = segue(boa(c.jogo)); let fica = eu || ela;
+    if (eu && ela && eu.id === ela.id) { const d = ela.ganho - eu.ganho || (ela.em || 0) - (eu.em || 0); fica = d > 0 || !d && !emJogo ? ela : eu; }
+    else if (eu && ela) { // duas partidas, e só cabe uma: o que a outra tinha na mão vai para o placar, e ela se encerra. Quem está jogando só perde o lugar se mal começou
+      fica = crua(eu) !== crua(ela) ? (crua(eu) ? ela : eu) : emJogo || (eu.em || 0) > (ela.em || 0) ? eu : ela;
+      const sai = fica === eu ? ela : eu, em = sai.em || c.quando; if (sai.ganho) { M.placar = D.memoria.melhores(M.placar, [{ nome: sai.nome, valor: D.naMao(sai), certas: sai.ganho, quando: em, id: sai.id }]); if (primeira || !emJogo) risca(sai, em); } // com as duas telas jogando, cada uma segue até o fim
+    }
+    M.jogo = fica; if (emJogo && ela && ela.id !== fica.id && !primeira) D.memoria.espelha(M); else D.memoria.guarda(M, primeira); // com outra partida sendo jogada ao mesmo tempo, não responde na hora: as duas telas ficariam se empurrando
+    V.ligada = M.voz; pintaVoz(); S.cala(!M.som);
+    if (emJogo && fica !== j) { for (const d of document.querySelectorAll('dialog[open]')) d.close(); inicio(); } // a partida desta tela acabou ou andou mais em outra: volta para a capa
+    else if (capa) { estreia = !M.placar.length; j = M.jogo; if (retrato() !== era) inicio(); }
   }
   async function carrega() {
     falhou = false; porta(); try {
       const r = await fetch('perguntas.json'), b = await r.json(); if (!Array.isArray(b) || !b.length) throw 0;
-      if (!M.quando) await Promise.race([D.memoria.resposta, new Promise(ok => setTimeout(ok, 2500))]); // aparelho sem memória: espera um instante pela cópia da conta
+      if (!M.quando || M.jogo) await Promise.race([D.memoria.resposta, new Promise(ok => setTimeout(ok, 2500))]); // sem memória aqui, ou com uma partida que pode ter andado em outro aparelho: espera um instante pela conta
       banco = b; for (const p of banco) { p.q = D.cola(p.q); p.a = p.a.map(D.cola); p.d = D.cola(p.d); p.f = D.cola(p.f); } porId = new Map(banco.map(p => [p.id, p])); vistos = new Set([...vistos].filter(id => porId.has(id))); M.jogo = boa(M.jogo); if (corpo.dataset.fase === 'inicio') inicio();
     } catch { falhou = !banco.length; porta(); }
   }
   function comeca(d) {
     if (d && d.M) { Object.assign(M, d.M); vistos = new Set(M.vistos); aoAbrir = { ...M }; } V.ligada = M.voz; V.aoDescobrir = pintaVoz; pintaVoz(); S.cala(!M.som); est.luz(2, true); est.plano('poster', true); est.cara('duvida'); inicio(); carrega(); D.memoria.quandoChegar(junta); if (document.fonts) { document.fonts.load('900 50px Archivo').then(l => { if (l.length) document.documentElement.classList.remove('semletra'); }).catch(() => {}); document.fonts.ready.then(() => mede(false)); }
   }
-  const hot = window.claude && window.claude.hot; try { if (hot && hot.snapshot) hot.snapshot(() => ({ M: { ...M, vistos: [...vistos], jogo: j && !j.fim ? j : null } })); } catch {}
+  const hot = window.claude && window.claude.hot; try { if (hot && hot.snapshot) hot.snapshot(() => ({ M: { ...M, vistos: [...vistos], jogo: j && !j.fim ? j : M.jogo } })); } catch {}
   if (hot && hot.ready) hot.ready(comeca); else comeca(hot && hot.data);
   D.jogo = { get calma() { return Math.max(0, livre - performance.now(), guardou + 700 - performance.now()); }, get j() { return j; }, get P() { return P; }, get aceita() { return aceita; }, rel, M, est };
 }

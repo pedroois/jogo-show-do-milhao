@@ -58,4 +58,4 @@ npm install --no-save playwright && npx playwright install chromium
 node testes/tudo.mjs
 ```
 
-O resultado sai em uns três minutos. Cada teste também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve; `nucleo.cjs`, `celular.cjs`, `estado.cjs` e `legendas.cjs` são peças que os outros usam. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
+O resultado sai em uns quatro minutos. Cada teste também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve; `nucleo.cjs`, `celular.cjs`, `estado.cjs` e `legendas.cjs` são peças que os outros usam. `testes/aparelhos.cjs` joga ao acaso em dois aparelhos com a mesma conta, com internet que cai e memória apagada, e confere que nenhum dinheiro some. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
