@@ -1,8 +1,12 @@
 # jogo-show-do-milhao
 
+### [▶ Jogar agora](https://pedroois.github.io/jogo-show-do-milhao/)
+
 **Duvido** é um jogo de perguntas com clima de programa de auditório ao vivo, feito para o iPhone. São doze perguntas, de R$ 1 mil a R$ 1 milhão, e uma apresentadora, Áurea Valente, que duvida de você do começo ao fim.
 
 O programa é original: nome, apresentadora, cenário, música e perguntas foram criados para este jogo, no espírito dos programas de perguntas da TV. Não tem ligação com nenhum programa real.
+
+No iPhone, abra o link no Safari, toque em Compartilhar e depois em **Adicionar à Tela de Início**: o jogo ganha um ícone e abre em tela cheia.
 
 ## Regras
 
@@ -26,6 +30,7 @@ Depois, abra <http://127.0.0.1:4173>.
 | Arquivo | O que tem |
 | --- | --- |
 | `index.html`, `estilo.css` | telas, janelas e visual |
+| `manifest.json`, `icones/` | o ícone na Tela de Início e a imagem que aparece quando o link é mandado para alguém |
 | `perguntas.json` | 456 perguntas, 38 para cada valor |
 | `js/regras.js` | prêmios, tempo, sorteio e ajudas, sem nada de tela |
 | `js/jogo.js` | o andamento do programa |
@@ -53,4 +58,4 @@ npm install --no-save playwright && npx playwright install chromium
 node testes/tudo.mjs
 ```
 
-O resultado sai em uns três minutos. Cada arquivo de `testes/` também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
+O resultado sai em uns três minutos. Cada teste também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve; `nucleo.cjs`, `celular.cjs`, `estado.cjs` e `legendas.cjs` são peças que os outros usam. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
