@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Duvido ao vivo</title>
+<meta name="claude:search" content="Jogo de perguntas e respostas em português com cara de programa de auditório ao vivo. São doze perguntas valendo de mil reais a um milhão, com relógio, plateia e quatro ajudas. A pessoa escolhe uma letra, segura o dedo para travar a resposta e decide se para, garante o prêmio ou arrisca. O estúdio é desenhado, com refletores que mudam de cor e uma apresentadora original que duvida de tudo. Também serve para quem procura quiz, trivia, game show ou programa de prêmios.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1E0208">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body data-fase="inicio" data-faixa="2">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-corta" viewBox="0 0 24 24"><circle cx="6" cy="17.6" r="3.1"/><circle cx="18" cy="17.6" r="3.1"/><path d="M8 15.2 17.6 3.4M16 15.2 6.4 3.4"/></symbol>
+    <symbol id="i-plateia" viewBox="0 0 24 24"><path d="M7.4 21v-3.2L4.6 13c-.5-1 .8-1.9 1.6-1L8 14V5.2a1.4 1.4 0 0 1 2.8 0V3.9a1.4 1.4 0 0 1 2.8 0v1.3a1.4 1.4 0 0 1 2.8 0v2.2a1.4 1.4 0 0 1 2.8 0v7.4L17.4 18v3M10.8 5.2v5.6M13.6 5.2v5.6M16.4 7.4v3.9"/></symbol>
+    <symbol id="i-ponto" viewBox="0 0 24 24"><path d="M6 9.4a6 6 0 0 1 12 0c0 4.4-4.4 5-4.4 8.6a3 3 0 0 1-5.7 1.2M9 9.6a3 3 0 0 1 6 0c0 1.9-2.4 2.1-2.4 4.2"/></symbol>
+    <symbol id="i-troca" viewBox="0 0 24 24"><rect x="3.4" y="6.6" width="9.4" height="13" rx="1.8" transform="rotate(-8 8 13)"/><path d="M12.4 4.4 18 5.2a2 2 0 0 1 1.7 2.2l-1.3 9.2a2 2 0 0 1-2.2 1.7l-1.4-.2"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><rect x="5" y="10.6" width="14" height="9.6" rx="2.2"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></symbol>
+    <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.6 5.4v13.2M15.4 5.4v13.2" stroke-width="3.2"/></symbol>
+    <symbol id="i-fecha" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2.6"/></symbol>
+    <symbol id="i-certo" viewBox="0 0 24 24"><path d="M4.6 12.6l5 5L19.6 6.8" stroke-width="3.4"/></symbol>
+    <symbol id="i-logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="39" stroke-width="15" stroke-dasharray="8.1 2.11" transform="rotate(-88.6 50 50)" stroke-linecap="butt"/><path d="M39 41.5c0-7.4 5-11.4 11.4-11.4 6.7 0 11.3 4 11.3 10.2 0 8-9.9 8.7-9.9 16.6" stroke-width="7.6" stroke-linecap="butt"/><circle cx="51.6" cy="67" r="4.7" stroke="none" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="palco" aria-hidden="true"></canvas>
+
+<main id="tela">
+  <header id="topo">
+    <button id="b-pausa" type="button" aria-label="Pausar e abrir opções"><svg><use href="#i-pausa"/></svg></button>
+    <button id="b-premio" type="button" aria-haspopup="dialog"><span id="rotulo">Valendo</span> <b id="premio">R$ 1 mil</b><i id="degraus" aria-hidden="true"></i></button>
+    <button id="b-parar" type="button"><b>Parar</b> <span id="leva"></span></button>
+  </header>
+
+  <section id="janela" aria-label="Palco">
+    <p id="selo"><i></i>Ao vivo</p>
+    <div id="slam" aria-hidden="true"><span></span><b></b></div>
+    <div id="gc" aria-hidden="true"><b></b><span></span></div>
+    <div id="conta" aria-hidden="true"></div>
+    <div id="legendas">
+      <p id="fala" aria-hidden="true"></p>
+      <p id="ponto" hidden><svg aria-hidden="true"><use href="#i-ponto"/></svg><span></span></p>
+    </div>
+    <p id="pula" aria-hidden="true">Toque para adiantar</p>
+    <p id="ouve" class="so-leitor" aria-live="polite"></p>
+  </section>
+
+  <section id="capa">
+    <h1 id="logo" class="logo" aria-label="Duvido"><span aria-hidden="true">Duvid</span><svg aria-hidden="true"><use href="#i-logo"/></svg></h1>
+    <p id="chamada">Doze perguntas até um milhão de reais. E uma apresentadora que não acredita em você.</p>
+    <form id="entrada" autocomplete="off">
+      <label for="nome">Quem vai para a cadeira?</label>
+      <input id="nome" name="nome" type="text" maxlength="14" placeholder="Seu nome" enterkeyhint="go" autocapitalize="words" autocorrect="off" spellcheck="false">
+      <button id="b-entrar" class="grande" type="submit">Entrar ao vivo</button>
+      <button id="b-novo" class="fantasma" type="button" hidden>Começar outro programa</button>
+    </form>
+    <div id="rodape">
+      <button id="b-como" class="liso" type="button">Como funciona</button>
+      <button id="b-voz" class="liso" type="button" aria-pressed="false" hidden>Ligar a voz</button>
+      <button id="b-opcoes" class="liso" type="button">Som e opções</button>
+      <claude-share></claude-share>
+    </div>
+    <p id="recorde">Dinheiro de mentira. Nervoso de verdade.</p>
+  </section>
+
+  <section id="mesa" aria-label="Pergunta">
+    <div id="led" aria-hidden="true"><i></i></div>
+    <div id="cab"><span id="cat"></span><b id="seg" role="timer" aria-label="Segundos restantes"></b></div>
+    <h2 id="pergunta" tabindex="-1"></h2>
+    <div id="teclas" role="group" aria-label="Alternativas"></div>
+    <div id="ajudas" role="group" aria-label="Ajudas"></div>
+    <button id="b-naosaber" class="fantasma" type="button">Prefiro não saber</button>
+  </section>
+
+  <section id="travada" aria-hidden="true"><div class="tecla trava"><span class="l"></span><span class="t"></span><svg><use href="#i-cadeado"/></svg></div></section>
+
+  <section id="placa" aria-label="Resultado">
+    <div id="led2" aria-hidden="true"></div>
+    <p id="ganho"><span>Na sua mão</span><b></b><em id="cofre" hidden><svg aria-hidden="true"><use href="#i-cadeado"/></svg><span></span></em></p>
+    <p id="fato"></p>
+    <button id="b-segue" class="grande" type="button"></button>
+    <div id="escolhas"><button id="b-garante" class="media" type="button"></button><button id="b-para" class="media" type="button"></button></div>
+  </section>
+
+  <section id="fim" aria-label="Fim do programa">
+    <h2 id="fim-titulo" tabindex="-1"></h2>
+    <div id="cheque"></div>
+    <div id="fim-certa"></div>
+    <button id="b-denovo" class="grande" type="button">Jogar de novo</button>
+    <button id="b-inicio" class="fantasma" type="button">Voltar ao início</button>
+    <dl id="numeros"></dl>
+    <ol id="placar"></ol>
+  </section>
+</main>
+
+<div id="intervalo" hidden aria-hidden="true"></div>
+
+<dialog id="d-opcoes" aria-labelledby="t-opcoes">
+  <h2 id="t-opcoes" tabindex="-1" autofocus>Opções</h2>
+  <label class="liga"><span>Som<small>O iPhone no modo silencioso também cala o jogo</small></span><input id="o-som" type="checkbox" role="switch"></label>
+  <label class="liga" id="l-voz" hidden><span>Voz da apresentadora<small>Ela lê as falas e as perguntas</small></span><input id="o-voz" type="checkbox" role="switch"></label>
+  <label class="liga"><span>Relógio<small>Desligue para jogar sem limite de tempo</small></span><input id="o-relogio" type="checkbox" role="switch"></label>
+  <label class="liga"><span>Segurar para travar<small>Desligue para travar com dois toques</small></span><input id="o-segurar" type="checkbox" role="switch"></label>
+  <button id="b-volta" class="grande" type="button">Voltar ao jogo</button>
+  <button id="b-regras" class="fantasma" type="button">Como funciona</button>
+  <button id="b-sair" class="fantasma" type="button">Sair e continuar depois</button>
+</dialog>
+
+<dialog id="d-escada" aria-labelledby="t-escada">
+  <h2 id="t-escada" tabindex="-1" autofocus>Até um milhão</h2>
+  <ol id="escada"></ol>
+  <p id="risco"></p>
+  <button class="grande fecha" type="button">Voltar ao jogo</button>
+</dialog>
+
+<dialog id="d-parar" aria-labelledby="t-parar">
+  <h2 id="t-parar" tabindex="-1" autofocus></h2>
+  <p id="p-parar"></p>
+  <button id="b-levar" class="grande" type="button"></button>
+  <button id="b-ficar" class="fantasma" type="button">Ficar no jogo</button>
+</dialog>
+
+<dialog id="d-como" aria-labelledby="t-como">
+  <h2 id="t-como" tabindex="-1" autofocus>Como funciona</h2>
+  <p>São doze perguntas, cada vez mais difíceis.</p>
+  <p><b>Toque</b> numa letra para marcar. <b>Segure</b> até ela encher para travar. Travou, não tem volta.</p>
+  <p><b>Errou</b>, perde o que não garantiu. <b>Parou</b>, leva o que ganhou. <b>Relógio</b> zerou, é como parar.</p>
+  <p><b>Garantir</b> guarda o que está na sua mão. Uma vez só, a partir de R$&nbsp;5&nbsp;mil.</p>
+  <p>São quatro <b>ajudas</b>, uma vez cada:</p>
+  <ul id="lista-ajudas"></ul>
+  <button class="grande fecha" type="button">Entendi</button>
+</dialog>
+
+<script src="js/aurea.js"></script>
+<script src="js/estudio.js"></script>
+<script src="js/regras.js"></script>
+<script src="js/falas.js"></script>
+<script src="js/som.js"></script>
+<script src="js/voz.js"></script>
+<script src="js/memoria.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>

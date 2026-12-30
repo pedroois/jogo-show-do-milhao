@@ -1,1 +1,45 @@
 # jogo-show-do-milhao
+
+**Duvido** é um jogo de perguntas com clima de programa de auditório ao vivo, feito para o iPhone. São doze perguntas, de R$ 1 mil a R$ 1 milhão, e uma apresentadora, Áurea Valente, que duvida de você do começo ao fim.
+
+O programa é original: nome, apresentadora, cenário, música e perguntas foram criados para este jogo, no espírito dos programas de perguntas da TV. Não tem ligação com nenhum programa real.
+
+## Regras
+
+- **Tocar** numa letra marca. **Segurar** até ela encher trava. Travou, não tem volta.
+- **Errou**, perde o que não garantiu. **Parou**, leva o que ganhou. **Relógio** zerou, é como parar.
+- **Garantir** guarda o que está na mão. Uma vez só, a partir de R$ 5 mil.
+- Quatro ajudas, uma vez cada: **Corta** (saem duas erradas), **Plateia** (a plateia vota), **Ponto** (sopram uma dica) e **Troca** (outra pergunta, do mesmo valor).
+
+## Abrir no computador
+
+É uma página estática: não há nada para instalar nem compilar. Ela só precisa vir de um servidor, porque lê o arquivo de perguntas. Qualquer um serve, por exemplo:
+
+```
+python3 -m http.server 4173
+```
+
+Depois, abra <http://127.0.0.1:4173>.
+
+## Arquivos
+
+| Arquivo | O que tem |
+| --- | --- |
+| `index.html`, `estilo.css` | telas, janelas e visual |
+| `perguntas.json` | 456 perguntas, 38 para cada valor |
+| `js/regras.js` | prêmios, tempo, sorteio e ajudas, sem nada de tela |
+| `js/jogo.js` | o andamento do programa |
+| `js/falas.js` | tudo o que a apresentadora diz |
+| `js/estudio.js`, `js/aurea.js` | o estúdio e a apresentadora, desenhados em canvas |
+| `js/som.js`, `js/voz.js` | música e efeitos sintetizados, e a voz opcional |
+| `js/memoria.js` | o progresso, guardado no aparelho e, dentro do Claude, na conta de quem joga |
+
+## Mudar as perguntas
+
+Em `perguntas.json`, cada linha é uma pergunta:
+
+```json
+{"id":"a-01-2","n":1,"c":"Geografia","q":"Pergunta?","a":["Certa","Errada","Errada","Errada"],"d":"Dica do Ponto.","f":"Curiosidade mostrada depois."}
+```
+
+`n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir.
