@@ -29,7 +29,7 @@
     const fontes = partes.map(({ b, em }) => { const s = A.createBufferSource(); s.buffer = b; s.connect(g); s.start(t + em); return s; });
     return { para() { if (A.state === 'running') g.gain.setTargetAtTime(0, A.currentTime, .025); else g.disconnect(); for (const s of fontes) try { s.stop(A.currentTime + .15); } catch {} } }; // sai em um piscar, sem estalo
   };
-  S.volume = () => { if (!medidor) return 0; medidor.getFloatTimeDomainData(amostra); let s = 0; for (const x of amostra) s += x * x; return Math.sqrt(s / amostra.length); }; // a boca dela segue este valor
+  S.volume = () => { if (!medidor || !medidor.getFloatTimeDomainData) return 0; medidor.getFloatTimeDomainData(amostra); let s = 0; for (const x of amostra) s += x * x; return Math.sqrt(s / amostra.length); }; // a boca dela segue este valor
 
   // ---- instrumentos ----
   const env = (g, t, pico, ataque, dura, solta = .08) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pico, t + ataque); g.gain.setTargetAtTime(0.0001, t + ataque + dura, solta); };

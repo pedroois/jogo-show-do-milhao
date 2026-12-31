@@ -20,16 +20,17 @@
     a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
     return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
   }
+  const tem = (o, c) => Object.prototype.hasOwnProperty.call(o, c); // Object.hasOwn só existe do iOS 15.4 em diante
   // “Pedro Henrique” vale como Pedro, com ou sem acento. Quando o acento muda o nome (vô e vó), vale o que a pessoa escreveu.
   const semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  function apelido(nome) { if (!nome || !indice) return null; const w = palavras(nome), s = palavras(semAcento(nome)); for (const c of [w.join(' '), s.join(' '), w[0], s[0]]) if (c && Object.hasOwn(indice.nomes, c)) return indice.nomes[c]; return null; }
+  function apelido(nome) { if (!nome || !indice) return null; const w = palavras(nome), s = palavras(semAcento(nome)); for (const c of [w.join(' '), s.join(' '), w[0], s[0]]) if (c && tem(indice.nomes, c)) return indice.nomes[c]; return null; }
 
   // Acha as gravações que, juntas, dizem o texto: a fala inteira, ou pedaços dela com o nome da pessoa no meio. null: falta alguma.
   function cobre(texto, nome) {
     const w = palavras(texto), n = palavras(nome || ''), visto = new Map();
     const resto = i => {
       if (i === w.length) return []; if (visto.has(i)) return visto.get(i); let r = null;
-      for (let k = w.length; k > i && !r; k--) { const c = chave(w.slice(i, k)); if (Object.hasOwn(indice.falas, c)) { const d = resto(k); if (d) r = [{ i, k, g: indice.falas[c] }, ...d]; } }
+      for (let k = w.length; k > i && !r; k--) { const c = chave(w.slice(i, k)); if (tem(indice.falas, c)) { const d = resto(k); if (d) r = [{ i, k, g: indice.falas[c] }, ...d]; } }
       if (!r && n.length && n.every((x, q) => w[i + q] === x)) { const d = resto(i + n.length); if (d) r = [{ i, k: i + n.length, g: apelido(nome), nome: true }, ...d]; }
       visto.set(i, r); return r;
     };
