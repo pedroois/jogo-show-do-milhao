@@ -55,6 +55,7 @@ h2:focus-visible{outline:0}
 #fala>span{background:rgba(0,0,0,.88);padding:.2em .44em .24em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #fala.medindo{padding:0 .44em}#fala.medindo>span{padding-left:0;padding-right:0;-webkit-box-decoration-break:slice;box-decoration-break:slice}
 #fala i{font-style:normal;opacity:0;animation:surge .01s linear forwards;animation-delay:calc(var(--i)*62ms)}
+#fala.aguarda i{animation-play-state:paused}
 #fala.producao{color:var(--sobre)}#fala.producao>span{background:var(--acao)}
 @keyframes surge{to{opacity:1}}
 #ponto{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:center;max-width:430px;text-align:left;background:#fff;color:#1b1013;border-radius:4px 14px 14px 14px;padding:8px 12px;font-size:15px;font-weight:600;line-height:1.28;animation:sobe .3s cubic-bezier(.2,1.2,.4,1)}

@@ -1,7 +1,7 @@
-// Trilha e efeitos do Duvido, compostos para o jogo e sintetizados com WebAudio. Nenhum arquivo de áudio.
+// Trilha e efeitos do Duvido, compostos para o jogo e sintetizados com WebAudio. O único som gravado é a voz da apresentadora, que passa por aqui para ganhar o eco do estúdio.
 {
   const S = { mudo: false, pronto: false };
-  let A, saida, efeitos, musica, fundo, eco, ruidoB, palmasB, vaiaB, relogio, seq = null, batida = null, tensao = null;
+  let A, saida, efeitos, musica, fundo, eco, ruidoB, palmasB, vozes, ecoDaVoz, medidor, amostra, seq = null, batida = null, tensao = null;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12); // nota MIDI para frequência
 
   // Pode receber um contexto offline, para medir os sons em teste.
@@ -11,6 +11,7 @@
     efeitos = A.createGain(); efeitos.gain.value = .9; efeitos.connect(lim); musica = A.createGain(); musica.gain.value = .62; fundo = A.createGain(); musica.connect(fundo); fundo.connect(lim);
     const sr = A.sampleRate, ir = A.createBuffer(2, sr * 1.9, sr); for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.7); }
     const rev = A.createConvolver(); rev.buffer = ir; const ganhoRev = A.createGain(); ganhoRev.gain.value = .5; eco = A.createGain(); eco.connect(rev); rev.connect(ganhoRev); ganhoRev.connect(lim);
+    vozes = A.createGain(); vozes.gain.value = 1; vozes.connect(lim); ecoDaVoz = A.createGain(); ecoDaVoz.gain.value = .1; vozes.connect(ecoDaVoz); ecoDaVoz.connect(eco); medidor = A.createAnalyser(); medidor.fftSize = 512; amostra = new Float32Array(512); vozes.connect(medidor);
     ruidoB = A.createBuffer(1, sr * 2, sr); { const d = ruidoB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     palmasB = A.createBuffer(2, sr * 3.4, sr); for (let k = 0; k < 2; k++) { const d = palmasB.getChannelData(k); for (let n = 0; n < 1500; n++) { const p = Math.random() * (d.length - 900) | 0, env = Math.min(1, p / sr / .25) * Math.pow(1 - p / d.length, .8), v = (.1 + Math.random() * .22) * env, dur = 160 + Math.random() * 380; let b = 0; for (let i = 0; i < dur; i++) { b = b * .55 + (Math.random() * 2 - 1) * .45; d[p + i] += b * v * Math.pow(1 - i / dur, 3) * 2; } } }
     S.pronto = true;
@@ -18,10 +19,19 @@
   // Precisa ser chamado dentro de um toque: é a regra do iPhone para liberar áudio.
   S.liga = () => { try { if (!A) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; S.monta(new C({ latencyHint: 'interactive' })); } if (A.state !== 'running') A.resume().catch(() => {}); } catch { S.pronto = false; } };
   S.cala = m => { S.mudo = m; if (saida) saida.gain.setTargetAtTime(m ? 0 : .85, A.currentTime, .03); };
-  S.abaixa = b => { if (fundo) fundo.gain.setTargetAtTime(b ? .34 : 1, A.currentTime, b ? .08 : .3); }; // música mais baixa enquanto a voz fala
+  S.abaixa = (quanto, k = .3) => { if (!fundo) return; const t = A.currentTime, b = quanto !== false; if (b) k = quanto < .2 ? .16 : .08; fundo.gain.setTargetAtTime(b ? quanto : 1, t, k); efeitos.gain.setTargetAtTime(b ? .6 : .9, t, k); }; // enquanto ela fala, sobra só um pouco da música; no suspense, quase nada. false: volta ao normal
   S.dorme = d => { if (!A || !A.suspend) return; d ? A.suspend().catch(() => {}) : A.resume().catch(() => {}); };
 
-  // ---- vozes ----
+  // ---- a voz gravada ----
+  S.decodifica = b => new Promise((ok, no) => { if (!A) return no(new Error('sem áudio')); const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); });
+  S.fala = (partes, { eco: quanto = .3, ganho = 1, musica: resto = .25 } = {}) => { // partes: gravações já decodificadas e quando cada uma entra, em segundos
+    if (!A || A.state === 'closed' || document.hidden) return null; const g = A.createGain(), t = A.currentTime + .03; g.gain.value = ganho; g.connect(vozes); ecoDaVoz.gain.setTargetAtTime(quanto, A.currentTime, .02); S.abaixa(resto);
+    const fontes = partes.map(({ b, em }) => { const s = A.createBufferSource(); s.buffer = b; s.connect(g); s.start(t + em); return s; });
+    return { para() { if (A.state === 'running') g.gain.setTargetAtTime(0, A.currentTime, .025); else g.disconnect(); for (const s of fontes) try { s.stop(A.currentTime + .15); } catch {} } }; // sai em um piscar, sem estalo
+  };
+  S.volume = () => { if (!medidor) return 0; medidor.getFloatTimeDomainData(amostra); let s = 0; for (const x of amostra) s += x * x; return Math.sqrt(s / amostra.length); }; // a boca dela segue este valor
+
+  // ---- instrumentos ----
   const env = (g, t, pico, ataque, dura, solta = .08) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pico, t + ataque); g.gain.setTargetAtTime(0.0001, t + ataque + dura, solta); };
   function tom(tipo, f, t, dura, pico, o = {}) { const w = A.createOscillator(), g = A.createGain(); w.type = tipo; w.frequency.setValueAtTime(f, t); if (o.para) w.frequency.exponentialRampToValueAtTime(o.para, t + (o.em || dura)); if (o.desafina) w.detune.value = o.desafina; let no = w; if (o.passa) { const q = A.createBiquadFilter(); q.type = o.filtro || 'lowpass'; q.frequency.setValueAtTime(o.passa, t); if (o.passaPara) q.frequency.exponentialRampToValueAtTime(o.passaPara, t + (o.passaEm || dura)); q.Q.value = o.q || .8; w.connect(q); no = q; } no.connect(g); env(g, t, pico, o.ataque || .006, dura, o.solta); g.connect(o.bus || efeitos); if (o.eco) { const e = A.createGain(); e.gain.value = o.eco; g.connect(e); e.connect(eco); } w.start(t); w.stop(t + (o.ataque || .006) + dura + (o.solta || .08) * 7); return w; }
   function chiado(t, dura, pico, o = {}) { const s = A.createBufferSource(), g = A.createGain(), q = A.createBiquadFilter(); s.buffer = ruidoB; s.loop = true; q.type = o.filtro || 'bandpass'; q.frequency.setValueAtTime(o.f || 2000, t); if (o.para) q.frequency.exponentialRampToValueAtTime(o.para, t + dura); q.Q.value = o.q || 1; s.connect(q); q.connect(g); env(g, t, pico, o.ataque || .003, dura, o.solta || .04); g.connect(o.bus || efeitos); if (o.eco) { const e = A.createGain(); e.gain.value = o.eco; g.connect(e); e.connect(eco); } s.start(t, Math.random()); s.stop(t + (o.ataque || .003) + dura + (o.solta || .04) * 8); }

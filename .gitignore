@@ -3,3 +3,5 @@ testes/fotos/
 *.log
 .env*
 .DS_Store
+__pycache__/
+ferramentas/voz/ouvido/

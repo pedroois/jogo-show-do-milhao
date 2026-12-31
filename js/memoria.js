@@ -1,14 +1,14 @@
 // A memória do jogo fica em dois lugares: no aparelho e no espaço particular de quem joga, que só a própria pessoa lê.
 // O iPhone apaga a memória do aparelho quando o Safari ou o app é encerrado. A cópia da conta sobrevive.
 {
-  const CHAVE = 'duvido.v1', INTERVALO = 1500, FRESCA = 8000, N = { conta: false }, CAMPOS = ['nome', 'som', 'voz', 'relogio', 'segurar', 'placar', 'vistos', 'fins', 'jogo'];
+  const CHAVE = 'duvido.v1', INTERVALO = 1500, FRESCA = 8000, N = { conta: false }, CAMPOS = ['nome', 'som', 'fala', 'relogio', 'segurar', 'placar', 'vistos', 'fins', 'jogo'];
   const SEM_VOLTA = ['invalid_argument', 'not_granted', 'revoked', 'quota_exceeded', 'capability_disabled', 'capability_removed', 'transform_error']; // qualquer outro erro é passageiro
   let doc = null, lida = false, aqui = null, la = null, quando = 0, suja = false, enviando = false, retida = null, hora = null, antes = 0, falhas = 0, parada = false, soube = 0, fila = null, entregue = false, avisa = null, responde;
 
   // Só entra o que tem o formato certo: uma memória estragada não pode travar o jogo.
   function limpa(m) {
     const r = {}; if (!m || typeof m !== 'object') return r; const num = Number.isFinite, txt = x => typeof x === 'string';
-    if (txt(m.nome)) r.nome = m.nome.slice(0, 14); for (const k of ['som', 'voz', 'relogio', 'segurar']) if (typeof m[k] === 'boolean') r[k] = m[k];
+    if (txt(m.nome)) r.nome = m.nome.slice(0, 14); for (const k of ['som', 'fala', 'relogio', 'segurar']) if (typeof m[k] === 'boolean') r[k] = m[k];
     if (Array.isArray(m.placar)) r.placar = m.placar.filter(l => l && txt(l.nome) && num(l.valor) && num(l.certas) && num(l.quando)).map(({ nome, valor, certas, quando, id }) => ({ nome, valor, certas, quando, ...txt(id) && { id } }));
     if (Array.isArray(m.vistos)) r.vistos = m.vistos.filter(txt); if (Array.isArray(m.fins)) r.fins = m.fins.filter(f => Array.isArray(f) && txt(f[0]) && num(f[1]) && num(f[2])).map(f => f.slice(0, 3));
     let g = m.jogo; if (txt(g)) try { g = JSON.parse(g); } catch {} if (g && typeof g === 'object') r.jogo = DV.emDia({ id: 'antiga ' + (g.usadas || [])[0], ...g }); if (num(m.quando)) r.quando = m.quando; return r;

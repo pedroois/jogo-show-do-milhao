@@ -1,0 +1,131 @@
+{
+ "mestre": "aurea.flac",
+ "passos": 10,
+ "cfg": 2.0,
+ "climas": {
+  "calma": [
+   "calma-1",
+   "calma-16"
+  ],
+  "provoca": [
+   "provoca-11",
+   "provoca2-13"
+  ],
+  "ameaca": [
+   "ameaca-16",
+   "ameaca-15"
+  ],
+  "suspense": [
+   "suspense-14",
+   "suspense-11"
+  ],
+  "pressa": [
+   "ameaca-15",
+   "provoca-11"
+  ],
+  "veredito": [
+   "suspense-14",
+   "veredito-11"
+  ],
+  "revela_bem": [
+   "bem-11",
+   "bem-13"
+  ],
+  "revela_mal": [
+   "mal-1",
+   "mal-14"
+  ],
+  "ordem": [
+   "calma-16",
+   "provoca-11"
+  ],
+  "festa": [
+   "festa-11",
+   "bem-11"
+  ],
+  "pergunta": [
+   "pergunta-15"
+  ],
+  "pergunta_alta": [
+   "pergunta2-16"
+  ],
+  "nome": [
+   "nome-11",
+   "nome-13"
+  ]
+ },
+ "guias": {
+  "ameaca-15": {
+   "texto": "Agora ficou caro. Se você errar esta, sai daqui quase sem nada. Pense nisso.",
+   "wav": "ameaca-15.flac"
+  },
+  "ameaca-16": {
+   "texto": "Agora ficou caro. Se você errar esta, sai daqui quase sem nada. Pense nisso.",
+   "wav": "ameaca-16.flac"
+  },
+  "bem-11": {
+   "texto": "Está certíssima. Olha só! Por essa eu não esperava. Parabéns!",
+   "wav": "bem-11.flac"
+  },
+  "bem-13": {
+   "texto": "Está certíssima. Olha só! Por essa eu não esperava. Parabéns!",
+   "wav": "bem-13.flac"
+  },
+  "calma-1": {
+   "texto": "Boa noite. Eu sou a sua apresentadora, e esta cadeira é sua até você errar. Fique à vontade.",
+   "wav": "calma-1.flac"
+  },
+  "calma-16": {
+   "texto": "Boa noite. Eu sou a sua apresentadora, e esta cadeira é sua até você errar. Fique à vontade.",
+   "wav": "calma-16.flac"
+  },
+  "festa-11": {
+   "texto": "Um milhão de reais. É seu! Você conseguiu! Levante dessa cadeira, que o Brasil inteiro está de pé!",
+   "wav": "festa-11.flac"
+  },
+  "mal-1": {
+   "texto": "Não. Não era essa. E o dinheiro, que era seu, acaba de voltar para mim.",
+   "wav": "mal-1.flac"
+  },
+  "mal-14": {
+   "texto": "Não. Não era essa. E o dinheiro, que era seu, acaba de voltar para mim.",
+   "wav": "mal-14.flac"
+  },
+  "nome-11": {
+   "texto": "Fernanda. Olhe para mim, Fernanda. Eu quero ver se você tem coragem.",
+   "wav": "nome-11.flac"
+  },
+  "nome-13": {
+   "texto": "Fernanda. Olhe para mim, Fernanda. Eu quero ver se você tem coragem.",
+   "wav": "nome-13.flac"
+  },
+  "pergunta-15": {
+   "texto": "Preste atenção na pergunta. Qual destas cidades brasileiras fica mais longe do mar?",
+   "wav": "pergunta-15.flac"
+  },
+  "pergunta2-16": {
+   "texto": "Atenção. Em que cidade brasileira fica o teatro mais antigo ainda em funcionamento? Pense com calma.",
+   "wav": "pergunta2-16.flac"
+  },
+  "provoca-11": {
+   "texto": "Você parece muito seguro. Que bonito. Vamos ver quanto tempo isso dura.",
+   "wav": "provoca-11.flac"
+  },
+  "provoca2-13": {
+   "texto": "Ah, essa foi rápida. Rápida demais. Eu, no seu lugar, leria de novo.",
+   "wav": "provoca2-13.flac"
+  },
+  "suspense-11": {
+   "texto": "É a sua última chance de mudar. Depois disso, não tem volta. Tem certeza?",
+   "wav": "suspense-11.flac"
+  },
+  "suspense-14": {
+   "texto": "É a sua última chance de mudar. Depois disso, não tem volta. Tem certeza?",
+   "wav": "suspense-14.flac"
+  },
+  "veredito-11": {
+   "texto": "A sua resposta, depois de tudo o que aconteceu aqui, está...",
+   "wav": "veredito-11.flac"
+  }
+ }
+}

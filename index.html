@@ -28,7 +28,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<!-- ?v= muda a cada publicação: sem isso, um aparelho pode juntar arquivos novos com antigos que ele guardou -->
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body data-fase="inicio" data-faixa="2">
 
@@ -83,7 +84,6 @@
     </form>
     <div id="rodape">
       <button id="b-como" class="liso" type="button">Como funciona</button>
-      <button id="b-voz" class="liso" type="button" aria-pressed="false" hidden>Ligar a voz</button>
       <button id="b-opcoes" class="liso" type="button">Som e opções</button>
       <claude-share></claude-share>
     </div>
@@ -125,7 +125,7 @@
 <dialog id="d-opcoes" aria-labelledby="t-opcoes">
   <h2 id="t-opcoes" tabindex="-1" autofocus>Opções</h2>
   <label class="liga"><span>Som<small>O iPhone no modo silencioso também cala o jogo</small></span><input id="o-som" type="checkbox" role="switch"></label>
-  <label class="liga" id="l-voz" hidden><span>Voz da apresentadora<small>Ela lê as falas e as perguntas</small></span><input id="o-voz" type="checkbox" role="switch"></label>
+  <label class="liga" id="l-voz" hidden><span>Voz da apresentadora<small>Ela fala com você. É uma voz artificial, criada para o jogo</small></span><input id="o-voz" type="checkbox" role="switch"></label>
   <label class="liga"><span>Relógio<small>Desligue para jogar sem limite de tempo</small></span><input id="o-relogio" type="checkbox" role="switch"></label>
   <label class="liga"><span>Segurar para travar<small>Desligue para travar com dois toques</small></span><input id="o-segurar" type="checkbox" role="switch"></label>
   <button id="b-volta" class="grande" type="button">Voltar ao jogo</button>
@@ -158,13 +158,13 @@
   <button class="grande fecha" type="button">Entendi</button>
 </dialog>
 
-<script src="js/aurea.js"></script>
-<script src="js/estudio.js"></script>
-<script src="js/regras.js"></script>
-<script src="js/falas.js"></script>
-<script src="js/som.js"></script>
-<script src="js/voz.js"></script>
-<script src="js/memoria.js"></script>
-<script src="js/jogo.js"></script>
+<script src="js/aurea.js?v=3"></script>
+<script src="js/estudio.js?v=3"></script>
+<script src="js/regras.js?v=3"></script>
+<script src="js/falas.js?v=3"></script>
+<script src="js/som.js?v=3"></script>
+<script src="js/voz.js?v=3"></script>
+<script src="js/memoria.js?v=3"></script>
+<script src="js/jogo.js?v=3"></script>
 </body>
 </html>

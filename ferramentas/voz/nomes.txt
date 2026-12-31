@@ -1,0 +1,777 @@
+# Nomes que a Áurea sabe dizer, um por linha. Na mesma linha, grafias com o mesmo som.
+# Quando a grafia engana, a pronúncia vem antes de dois-pontos. Quem não está aqui ouve a fala sem o nome.
+Participante
+Pedro
+Ana, Anna
+Maria
+João
+José
+Antônio, Antonio
+Francisco
+Carlos
+Paulo
+Lucas, Lukas
+Luís, Luiz, Luis
+Marcos
+Gabriel
+Rafael, Raphael
+Daniel
+Marcelo
+Bruno
+Eduardo
+Felipe, Filipe, Phelipe, Philipe
+Raimundo
+Rodrigo
+Manoel, Manuel
+Mateus, Matheus
+André, Andre
+Fernando
+Fábio, Fabio
+Leonardo
+Gustavo
+Guilherme
+Leandro
+Tiago, Thiago
+Ânderson: Anderson, Andersom
+Ricardo
+Márcio, Marcio
+Jorge
+Sebastião
+Alexandre
+Roberto
+Édson: Edson, Edison
+Diego
+Vítor: Vitor, Victor, Víctor
+Sérgio, Sergio
+Cláudio, Claudio
+Geraldo
+Adriano
+Luciano
+Júlio, Julio
+Renato
+Álex: Alex, Alexs
+Vinícius, Vinicius, Vinicios
+Rogério, Rogerio
+Samuel
+Ronaldo
+Mário, Mario
+Flávio, Flavio
+Igor, Ygor
+Dôuglas: Douglas
+Davi, Davy
+Dêividi: David
+Jéferson: Jeferson, Jefferson
+Cícero, Cicero
+Miguel
+Róbson: Robson
+Maurício, Mauricio
+Danilo
+Henrique
+Caio, Kaio, Cayo
+Reginaldo
+Joaquim
+Benedito
+Gilberto
+Marco
+Alan, Allan
+Nélson: Nelson
+Cristiano, Christiano
+Elias
+Wílson: Wilson
+Valdir
+Émerson: Emerson
+Luan
+Renan
+Severino
+Fabrício, Fabricio
+Mauro
+Jonas
+Gilmar
+Jean
+Fabiano
+Uésley: Wesley, Weslley
+Diogo
+Adílson: Adilson
+Jair
+Alessandro
+Éverton: Everton, Ewerton
+Osvaldo, Oswaldo
+Gílson: Gilson
+Uílian: Willian, William, Wilian
+Joel
+Sílvio, Silvio
+Hélio, Helio
+Máicon: Maicon, Maycon, Michael
+Reinaldo
+Pablo
+Artur, Arthur
+Vágner: Vagner, Wagner
+Válter: Valter, Walter
+Celso
+Ivan
+Clêiton: Cleiton, Cleyton
+Vanderlei, Wanderley
+Vicente
+Mílton: Milton
+Domingos
+Sandro
+Moisés, Moises
+Edílson: Edilson
+Ademir
+Adão
+Evandro
+César, Cesar, Cézar
+Valmir
+Murilo, Murillo
+Juliano
+Edvaldo, Edivaldo
+Aílton: Ailton
+Júnior, Junior
+Breno, Brenno
+Nícolas: Nicolas, Nicholas
+Ruan
+Alberto
+Rubens
+Nílton: Nilton, Newton
+Augusto
+Cléber: Cleber, Kleber, Kléber
+Osmar
+Nílson: Nilson
+Hugo
+Otávio, Otavio, Octavio
+Ítalo, Italo
+Álisson: Alisson, Alison, Allison
+Aparecido
+Bernardo
+Heitor
+Enzo
+Lorenzo
+Gael
+Ravi
+Théo: Theo, Teo
+Nôa: Noah
+Benjamin, Benjamim
+Isaac, Isac, Isaque
+Benício, Benicio
+Luca, Lucca
+Joaquin
+Bráian: Bryan, Brayan, Brian
+Caleb
+Calebe
+Levi
+Ícaro, Icaro
+Saulo
+Raul
+Rauã: Rauan
+Kauã, Cauã, Kauan, Cauan
+Kauê, Cauê
+Cauã Miguel
+Iago, Yago
+Iuri: Yuri, Iury
+Ian, Yan
+Ravi Luca
+Tomás, Thomás, Tomaz, Tomas
+Thômas: Thomas
+Emanuel, Emmanuel
+Ezequiel
+Natã, Natan, Nathan
+Natanael
+Érique: Erick, Eric, Erik
+Érico, Erico
+Denis, Dênis, Dennis
+Gérson: Gerson
+Jáder: Jader
+Jônatas: Jonatas, Jônathas, Jonathas
+Jônatan: Jonathan, Jhonatan, Johnatan, Jonatan
+Kevin
+Kelvin
+Dílson: Dilson
+Dilmar
+Elton, Helton, Élton
+Rébert: Hebert, Herbert, Ebert
+Hílton: Hilton
+Humberto
+Inácio, Inacio, Ignácio
+Irineu
+Ismael
+Israel
+Jacó
+Jáquisson: Jackson, Jakson
+Jaime, Jayme
+Jeremias
+Jesus
+Jorginho
+Josué, Josue
+Juarez
+Juca
+Juvenal
+Laerte
+Lauro
+Lázaro, Lazaro
+Lourenço
+Lourival
+Luciel
+Magno
+Marlon
+Márlon Brando
+Martim, Martin
+Max
+Maximiliano
+Messias
+Mílton Nunes
+Moacir, Moacyr
+Natalino
+Neílton: Neilton
+Nivaldo
+Norberto
+Olavo
+Orlando
+Oscar
+Pátrique: Patrick, Patrik
+Plínio, Plinio
+Rai
+Raí
+Ramon
+Rângel: Rangel
+Régis: Regis
+Rian, Rhian
+Ráian: Ryan
+Robério
+Rômulo, Romulo
+Rone, Roni, Rony
+Róger: Roger
+Ruben, Rubem
+Rui, Ruy
+Santiago
+Silas
+Simão
+Tadeu
+Taílson: Tailson
+Teodoro
+Tobias
+Túlio, Tulio
+Ubiratan
+Ulisses
+Valentim
+Vandré
+Vílson: Vilson
+Uóchinton: Washington
+Uélinton: Wellington, Welington, Uelinton
+Uílson
+Uálace: Wallace, Walace
+Uânderson: Wanderson, Vanderson
+Zeca
+Zé
+Zezinho
+Abel
+Abraão
+Afonso, Affonso
+Agnaldo, Aguinaldo
+Alceu
+Aldo
+Alfredo
+Aloísio, Aluísio, Aloisio
+Álvaro, Alvaro
+Amaro
+Amauri, Amaury
+Américo
+Anselmo
+Apolo
+Aquiles
+Ari, Ary
+Armando
+Arnaldo
+Arlindo
+Ataíde
+Baltazar
+Bento
+Bóris: Boris
+Borges
+Camilo
+Cássio, Cassio
+Ciro, Cyro
+Conrado
+Cosme
+Custódio
+Damião
+Dante
+Dário, Dario
+Décio
+Djalma
+Dirceu
+Edgar
+Edinho
+Edmílson: Edmilson
+Edmundo
+Eliel
+Eliseu
+Enrico, Henrico
+Enoque
+Ernesto
+Estevão, Estêvão
+Eugênio, Eugenio
+Euclides
+Expedito
+Ezequias
+Fausto
+Felício
+Frederico
+Fred
+Genilson, Genílson
+Genivaldo
+Getúlio, Getulio
+Gérald: Gerald
+Giovani, Giovanni, Geovane, Geovani, Giovane
+Guido
+Gregório
+Haroldo
+Hamílton: Hamilton
+Heleno
+Hércules
+Hermes
+Horácio
+Iran
+Isaías, Isaias
+Ivo
+Jarbas
+Jessé
+João Pedro
+João Vítor: João Vitor, João Victor
+João Paulo
+João Gabriel
+João Lucas
+João Miguel
+João Guilherme
+Luís Felipe: Luiz Felipe, Luis Felipe
+Luís Henrique: Luiz Henrique, Luis Henrique
+Luís Fernando: Luiz Fernando
+Luís Carlos: Luiz Carlos
+Luís Gustavo: Luiz Gustavo
+Paulo Henrique
+Pedro Henrique
+Pedro Lucas
+Carlos Eduardo
+Zé Carlos
+Antônio Carlos: Antonio Carlos
+Marco Antônio, Marco Antonio
+Marco Aurélio, Marcos Aurélio
+Carlos Alberto
+José Carlos
+Kaíque: Kaique, Caíque, Caique
+Gui
+Rafa
+Rafinha
+Gabi, Gaby
+Gabriela, Gabriella
+Dudu
+Duda
+Edu
+Léo, Leo
+Lipe
+Fê
+Fer
+Nando
+Beto
+Betinho
+Cadu
+Caco
+Chico
+Dani, Dany, Danny
+Deco
+Digo
+Didi
+Guga
+Gus
+Ju
+Juju
+Lu
+Lulu
+Luque: Luke
+Má
+Mari, Mary
+Nana
+Nanda
+Nando Reis
+Neto
+Pepê
+Pê
+Rê
+Régi: Regi
+Rico
+Sam
+Samuca
+Tati, Taty
+Teca
+Tê
+Tito
+Tom
+Tomé
+Toninho
+Tonho
+Vini
+Vitinho
+Vivi
+Vic, Vick
+Xande
+Xuxa
+Zico
+Filho
+Filha
+Pai
+Mãe
+Papai
+Mamãe
+Vô
+Vó
+Vovô
+Vovó
+Tio
+Tia
+Amor
+Família
+Galera
+Turma
+Professor
+Professora
+Campeão
+Campeã
+Adriana
+Juliana
+Márcia, Marcia
+Fernanda
+Patrícia, Patricia
+Aline
+Sandra
+Camila, Camilla
+Amanda
+Bruna
+Jéssica, Jessica
+Letícia, Leticia
+Júlia, Julia
+Luciana
+Vanessa
+Mariana
+Vera
+Vitória, Vitoria, Victoria, Victória
+Larissa
+Cláudia, Claudia
+Beatriz
+Rita
+Luana
+Sônia, Sonia
+Renata
+Eliane
+Josefa
+Simone
+Natália, Natalia, Nathália, Nathalia
+Cristiane
+Carla, Karla
+Débora, Debora, Deborah
+Rosângela, Rosangela
+Jaqueline, Jacqueline, Jaquelini
+Rosa
+Daniela, Daniella
+Aparecida
+Marlene
+Terezinha, Teresinha
+Raimunda
+Andréia, Andreia, Andréa, Andrea
+Fabiana
+Lúcia, Lucia
+Raquel, Rachel
+Ângela, Angela
+Rafaela, Raphaela, Rafaella
+Joana, Joanna
+Luzia
+Elaine, Elayne
+Daniele, Danielle, Daniely, Danielly
+Regina
+Daiane, Dayane
+Daiana, Dayana
+Alessandra
+Isabela, Isabella, Izabela, Izabella
+Isabel, Izabel
+Tatiane
+Tatiana
+Laís: Lais, Laís, Laiz
+Lara
+Laura
+Lívia, Livia
+Lorena
+Luísa, Luiza, Luisa, Luíza
+Luna
+Maitê: Maitê, Maite
+Manuela, Manoela, Manuella
+Marina
+Melissa
+Mirela, Mirella
+Nicole, Nicolle
+Nícoli: Nicoly, Nicolly, Nicoli
+Olívia, Olivia
+Paola
+Paula
+Pietra
+Rebeca, Rebecca
+Sabrina
+Samanta, Samantha
+Sara, Sarah
+Sofia, Sophia
+Stéfani: Stephanie, Stefany, Stefani, Estefani
+Stela, Stella
+Talita, Thalita
+Taís, Thaís, Thais, Tais
+Tainá, Thainá, Taina
+Tamires, Thamires
+Teresa, Tereza, Thereza
+Valentina
+Valéria, Valeria
+Verônica, Veronica
+Yasmin, Iasmin, Yasmim, Iasmim
+Alice, Allice
+Ágata, Agatha, Ágatha, Agata
+Alana, Allana
+Alícia, Alicia
+Antonela, Antonella
+Aurora
+Áurea, Aurea
+Bárbara, Barbara
+Bia
+Bianca
+Bela, Bella
+Bel
+Bete, Beth
+Bruninha
+Carol
+Carolina
+Caroline, Karoline
+Cássia, Cassia
+Catarina, Catharina
+Cecília, Cecilia
+Célia, Celia
+Clara
+Clarice
+Clarissa
+Cléo, Cleo
+Conceição
+Cris, Chris
+Cristina, Christina, Kristina
+Dalva
+Denise
+Diana
+Dora
+Drica
+Edna
+Elisa, Eliza
+Elisabete, Elizabete, Elizabeth, Elisabeth
+Eloá, Eloa
+Eloísa, Heloísa, Heloisa, Eloisa, Helloísa
+Emanuele, Emanuelle, Emanuely
+Emília, Emilia
+Emily, Emilly
+Érica, Erica, Erika, Érika
+Estela
+Ester, Esther
+Eva
+Evelin, Evelyn, Eveline
+Fátima, Fatima
+Flávia, Flavia
+Francine
+Francisca
+Geovana, Giovana, Giovanna, Geovanna
+Gisele, Giselle
+Gisela
+Glória, Gloria
+Graça
+Graziela, Graziella
+Helena
+Ingrid
+Iolanda, Yolanda
+Irene
+Íris, Iris
+Isadora, Isadóra
+Isis, Ísis
+Ivone, Yvone
+Ivete
+Janaína, Janaina
+Jane
+Janete
+Joice, Joyce
+Jordana
+Josiane
+Jussara
+Karen, Káren
+Karina, Carina
+Kátia, Katia, Cátia
+Keila, Queila, Keyla
+Kelly, Keli, Queli
+Lana
+Leila
+Leda
+Lia
+Lídia, Lidia, Lydia
+Liliane
+Lilian, Lílian
+Lina
+Lígia, Ligia, Lygia
+Lis, Liz
+Lourdes
+Lucimar
+Lucilene
+Luciene
+Ludmila, Ludmilla
+Madalena
+Magda
+Magali
+Maísa, Maysa, Maisa
+Malu
+Marcela, Marcella
+Margarida
+Margarete
+Maria Eduarda
+Maria Clara
+Maria Luísa: Maria Luiza, Maria Luisa
+Maria Júlia, Maria Julia
+Maria Alice
+Maria Fernanda
+Maria Helena
+Maria José
+Maria Cecília: Maria Cecilia
+Maria Vitória: Maria Vitoria
+Maria Flor
+Ana Clara
+Ana Júlia, Ana Julia
+Ana Luísa: Ana Luiza, Ana Luisa
+Ana Paula
+Ana Carolina
+Ana Beatriz
+Ana Laura
+Ana Maria
+Ana Lívia: Ana Livia
+Mariane, Marianne
+Marilda
+Marília, Marilia
+Marilene
+Marisa, Mariza
+Marli, Marly
+Marta, Martha
+Matilde, Mathilde
+Mayara, Maiara
+Mel
+Micaela, Mikaela
+Michéli: Michele, Michelle, Micheli
+Milena, Millena
+Mila
+Mirian, Miriam, Míriam
+Mônica, Monica
+Morena
+Nádia, Nadia
+Naiara, Nayara
+Nair
+Natasha, Natacha
+Nat
+Neide
+Neusa, Neuza
+Nina
+Nilza
+Noemi, Noemy
+Norma
+Odete
+Pâmela, Pamela
+Paloma
+Penélope
+Pilar
+Poliana, Pollyana, Polyana
+Priscila, Priscilla
+Quitéria
+Raíssa, Raissa, Rayssa
+Rosana
+Rosane
+Rosemeire, Rosimeire
+Rose
+Rosilene
+Roberta
+Ruth, Rute
+Sheila, Cheila
+Silvana
+Sílvia, Silvia
+Silmara
+Socorro
+Solange
+Sol
+Suelen, Suellen
+Sueli, Suely
+Susana, Suzana
+Tânia, Tania
+Telma, Thelma
+Valquíria
+Vânia, Vania
+Vilma, Wilma
+Viviane, Viviani
+Vívian: Vivian
+Yara, Iara
+Zélia
+Zilda
+Zulmira
+Antônia, Antonia
+Benedita
+Severina
+Sebastiana
+Geralda
+Alzira
+Abigail
+Agnes
+Amélia
+Anabela
+Anita
+Aninha
+Ariane, Arianne
+Ariel
+Berenice
+Brenda
+Cora
+Dandara
+Dulce
+Elis
+Eliana
+Élen: Ellen, Elen, Hellen, Helen
+Esmeralda
+Esperança
+Fabíola
+Flor
+Gal
+Gláucia, Glaucia
+Hebe
+Hilda
+Iracema
+Ivana
+Jade
+Jaciara
+Júlia Maria
+Kamila, Kamilla
+Ketlin: Kethlyn, Ketlyn, Ketelin
+Laila, Layla
+Lavínia, Lavinia
+Leona
+Léti: Lety
+Lola
+Luara
+Lua
+Luciele
+Maia, Maya
+Margô
+Mariah
+Meire, Mayre
+Mira
+Nora
+Pérola
+Rayane, Raiane, Rayanne
+Rosinha
+Safira
+Selma
+Serena
+Soraia, Soraya
+Tainara
+Thaísa: Taísa, Taisa, Thaisa
+Úrsula
+Violeta
+Zoé, Zoe

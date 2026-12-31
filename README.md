@@ -36,8 +36,20 @@ Depois, abra <http://127.0.0.1:4173>.
 | `js/jogo.js` | o andamento do programa |
 | `js/falas.js` | tudo o que a apresentadora diz |
 | `js/estudio.js`, `js/aurea.js` | o estúdio e a apresentadora, desenhados em canvas |
-| `js/som.js`, `js/voz.js` | música e efeitos sintetizados, e a voz opcional |
+| `js/som.js` | música e efeitos, sintetizados na hora |
+| `js/voz.js`, `vozes/` | a voz da apresentadora: o motor que toca as gravações, os arquivos MP3 e o índice |
+| `ferramentas/voz/` | o que foi usado para gravar a voz |
 | `js/memoria.js` | o progresso, guardado no aparelho e, dentro do Claude, na conta de quem joga |
+
+Ao publicar uma mudança nos arquivos de `js/` ou no `estilo.css`, aumente o número de `?v=` em `index.html`. Sem isso, um aparelho pode juntar por alguns minutos arquivos novos com antigos que ele guardou.
+
+## A voz da Áurea
+
+A voz é artificial e foi inventada para o jogo: nasceu de uma descrição escrita, sem imitar nem copiar a voz de ninguém. As falas foram gravadas uma vez, com o modelo aberto [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (licença Apache 2.0), e ficam em `vozes/`. O jogo só toca as gravações: não gera voz no aparelho, não usa serviço pago e não manda nada para lugar nenhum. A legenda continua sempre na tela, e quem preferir desliga a voz nas opções.
+
+O endereço de cada gravação é o próprio texto da fala. Por isso, quem muda uma fala ou uma pergunta fica com ela só na legenda até gravar de novo; a voz nunca diz uma coisa diferente do que está escrito. O passo a passo para gravar está em `ferramentas/voz/LEIA-ME.md`, e `node testes/vozes.mjs` mostra o que falta.
+
+*Em andamento: as perguntas e os nomes de quem joga ainda estão sendo gravados. Por enquanto, eles aparecem só escritos.*
 
 ## Mudar as perguntas
 
@@ -58,4 +70,4 @@ npm install --no-save playwright && npx playwright install chromium
 node testes/tudo.mjs
 ```
 
-O resultado sai em uns quatro minutos. Cada teste também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve; `nucleo.cjs`, `celular.cjs`, `estado.cjs` e `legendas.cjs` são peças que os outros usam. `testes/aparelhos.cjs` joga ao acaso em dois aparelhos com a mesma conta, com internet que cai e memória apagada, e confere que nenhum dinheiro some. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
+O resultado sai em uns três minutos. Cada teste também roda sozinho, com `node testes/servidor.mjs` aberto em outra janela, e explica no topo para que serve; `nucleo.cjs`, `celular.cjs`, `estado.cjs`, `legendas.cjs` e `gravacoes.cjs` são peças que os outros usam. `testes/aparelhos.cjs` joga ao acaso em dois aparelhos com a mesma conta, com internet que cai e memória apagada, e confere que nenhum dinheiro some. `testes/safari.cjs` repete o jogo no motor do Safari (só no Linux). Nenhum deles substitui um iPhone de verdade na mão.
