@@ -1,6 +1,6 @@
 // Lista tudo o que a Áurea precisa gravar, uma tomada por linha: node ferramentas/voz/roteiro.mjs > roteiro.json
 // Cada tomada tem o texto que aparece na tela (é ele que dá o endereço da gravação) e o texto como se fala, com os números por extenso.
-import { readFileSync } from 'node:fs'; import vm from 'node:vm';
+import { readFileSync } from 'node:fs'; import { basename } from 'node:path'; import vm from 'node:vm';
 const RAIZ = new URL('../../', import.meta.url), le = f => readFileSync(new URL(f, RAIZ), 'utf8'), AQUI = new URL('.', import.meta.url);
 const mundo = { localStorage: { getItem: () => null, setItem() {} }, fetch: () => Promise.reject(new Error('sem rede')), setTimeout, clearTimeout, console }; mundo.window = mundo; vm.createContext(mundo);
 for (const f of ['js/regras.js', 'js/falas.js', 'js/voz.js']) vm.runInContext(le(f), mundo);
@@ -30,7 +30,7 @@ export const CLIMA = {
   intervalo: 'suspense', voltamos: 'calma', ligou: 'provoca', fugiu: 'ameaca', venceu: 'festa', fimVenceu: 'calma', fimParou: 'calma', fimZerou: 'calma', fimSalvou: 'calma', fimPerdeu: 'ameaca', fimCedo: 'provoca',
 };
 
-const tomadas = new Map(), fala = t => t.replace(/\u00a0/g, ' ');
+const tomadas = new Map(), fala = t => t && t.replace(/\u00a0/g, ' ');
 function grava(tela, falada, o) { const c = chave(palavras(tela)); if (tomadas.has(c)) { const x = tomadas.get(c); if (palavras(x.tela).join(' ') !== palavras(tela).join(' ')) throw new Error(`duas frases com o mesmo endereço: ${x.tela} | ${tela}`); return; } tomadas.set(c, { chave: c, tela, fala: fala(falada), ...o }); }
 const enche = (t, k, v) => t.replaceAll(`{${k}}`, v), quais = t => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]))];
 function pedaco(tipo, t, i) { // um trecho sem {nome}: grava uma vez para cada combinação das lacunas. Se forem mais de cinco, grava cada frase à parte, e a que não tem lacuna uma vez só
@@ -41,11 +41,12 @@ function pedaco(tipo, t, i) { // um trecho sem {nome}: grava uma vez para cada c
 }
 for (const [tipo, L] of Object.entries(FALAS)) { if (!CLIMA[tipo]) throw new Error('sem clima: ' + tipo); L.forEach((t, i) => { for (const p of t.split(/\s*\{nome\}[,.!?…]*\s*/)) if (palavras(p).length) pedaco(tipo, p.replace(/,$/, '.'), i); }); }
 
-// ---- perguntas: o texto falado foi escrito à mão, e só vale enquanto a pergunta não mudar ----
-const falado = (() => { try { return JSON.parse(le('ferramentas/voz/perguntas-faladas.json')); } catch { return {}; } })();
-for (const p of JSON.parse(le('perguntas.json'))) { const x = falado[p.id]; if (!x) { process.stderr.write(`sem texto falado: ${p.id}\n`); continue; } grava(cola(p.q), x.q, { tipo: 'pergunta', linha: p.id, clima: 'pergunta', grupo: 'pergunta', nivel: p.n, dificeis: x.dificeis }); }
+// ---- perguntas: lidas como estão escritas. As que têm número, sigla ou símbolo têm o texto falado em perguntas-faladas.json, no endereço do próprio enunciado: se a pergunta muda, ele deixa de valer ----
+// Sem texto falado, a fala vai como null: não dá para gravar, e uma gravação já feita continua valendo.
+const falado = JSON.parse(le('ferramentas/voz/perguntas-faladas.json')), enganosa = /[\d$%ºª°&+/=@#]|\p{Lu}{2}|(?<!\p{L})[B-DF-NP-Z](?!\p{L})/u;
+for (const p of JSON.parse(le('perguntas.json'))) { const x = falado[p.q] || {}; grava(cola(p.q), x.fala || (enganosa.test(p.q) ? null : p.q.replace(/[“”"]/g, '')), { tipo: 'pergunta', linha: p.id, clima: 'pergunta', grupo: 'pergunta', nivel: p.n, dificeis: x.dificeis || [] }); }
 
-// ---- nomes: um por linha, com as grafias de mesmo som; antes de dois-pontos, a pronúncia quando a grafia engana ----
-export const nomes = (() => { try { return le('ferramentas/voz/nomes.txt').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => { const m = l.trim().match(/^(?:([^:]+):\s*)?(.+)$/), grafias = m[2].split(/\s*,\s*/); return { fala: m[1] || grafias[0], grafias }; }); } catch { return []; } })();
+// ---- nomes: um por linha, com as grafias de mesmo som; antes de dois-pontos, a pronúncia quando a grafia engana. A pronúncia também vale como grafia: há quem se chame Iuri ----
+export const nomes = le('ferramentas/voz/nomes.txt').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => { const m = l.trim().match(/^(?:([^:]+):\s*)?(.+)$/), grafias = m[2].split(/\s*,\s*/); return { fala: m[1] || grafias[0], grafias: [...new Set(m[1] ? [...grafias, m[1]] : grafias)] }; });
 export const lista = [...tomadas.values()];
-if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').at(-1))) process.stdout.write(JSON.stringify({ falas: lista, nomes }, null, 1));
+if (basename(process.argv[1] || '') === 'roteiro.mjs') process.stdout.write(JSON.stringify({ falas: lista, nomes }, null, 1));

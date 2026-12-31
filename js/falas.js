@@ -31,7 +31,7 @@
     encara: ['Olhe para mim. Não para a letra.', 'Eu já sei. Só estou decidindo como contar.', 'Quer saber? Metade da plateia está de olhos fechados.', 'Se essa estiver errada, {perde} vão embora agora.', 'Eu consigo ouvir o seu coração daqui.', 'Você ainda acha que é a letra {letra}?', 'Não peça para eu ir mais rápido.', 'Repare que eu não estou sorrindo. Nem deixando de sorrir.', 'Quer mudar? Tarde demais. Eu só queria ver a sua cara.', 'Alguém na sua casa marcaria outra. Eu ouvi daqui.', 'Respire fundo. E não solte ainda.', 'Eu vou dizer uma vez só.', 'Escute esse silêncio. Ele vale {premio}.', 'Ninguém se mexe. Nem a plateia.'],
     // o último degrau antes da resposta: a frase fica no ar, igual para quem acertou e para quem errou, e a revelação a completa
     veredito: ['A letra {letra}… está…', 'E a sua resposta… está…', 'A letra {letra}, valendo {premio}… está…'],
-    estaCerta: ['Certa! Pode voltar a respirar.', 'Certíssima. Não se acostume.', 'Certa! Eu duvidei, e duvidei com força.', 'Certa! E eu já estava com a cara de pena pronta.', 'Certa! {premio}!'],
+    estaCerta: ['Certa! {premio}!', 'Certa! Fiz todo esse suspense à toa.', 'Certa! Não conte a ninguém, mas eu torci.', 'Certa! Agora quem precisa de água sou eu.', 'Certa! Já pode soltar a mesa.', 'Certa! Duvidar de você está ficando difícil.', 'Certíssima! E sem tremer. Quase.', 'Certa! Guarde essa cara: ela vai para a abertura do programa.', 'Certa! Já posso esquecer o meu bônus.'],
     estaErrada: ['Errada.', 'Errada. Era a letra {certa}.', 'Errada. Faltou tão pouco.', 'Errada. Essa doeu até em mim.'],
     acertou: ['Está certa.', 'E não é que você sabia?', 'Certa. Pode voltar a respirar.', 'Acertou. Eu duvidei.', 'É essa. Da próxima vez, disfarce melhor o susto.', 'Certíssima. Não se acostume.', 'Certa. Eu já ia pedir o seu táxi.', 'É essa mesma. Anotei à caneta.', 'Está certa. Sorte também conta, {nome}.', 'Certa. Perdi um café para a produção.', 'Acertou. Sua professora mandou um beijo.', 'É ela. E eu com o lencinho na mão.'],
     acertouAlto: ['Está certa! {premio}!', 'É ela! Inacreditável.', 'Certa! Eu duvidei, e duvidei com força.', 'Está certíssima, {nome}! Olhe essa plateia!', 'Certa! E eu já estava com a cara de pena pronta.', 'É essa! {premio}, e eu sem ter o que dizer.'],
@@ -44,7 +44,7 @@
     parou: ['Parou com {ganho}. Cabeça fria também vale dinheiro.', '{nome}. {ganho} para casa. Aplausos.'],
     curiosa: ['Agora sem valer nada: qual você marcaria?', 'O dinheiro já é seu. Agora me conte: qual seria?', 'Só entre nós: qual você ia travar?'],
     seria: ['Era essa. Você acabou de recusar {premio}.', 'Certa. Doeu? Em mim doeu.'],
-    naoSeria: ['Não era essa. Parar foi a sua melhor resposta da noite.', 'Errada. Você acabou de se salvar.'],
+    naoSeria: ['Não era essa. Parar foi a sua melhor resposta da noite.', 'Ainda bem que você parou. Essa estava errada.'],
     errou: ['Não é essa, {nome}.', 'Não. Era a letra {certa}.', 'Que dor. A certa era a letra {certa}.', 'Não foi desta vez, {nome}.'],
     errouAlto: ['Não… Era a letra {certa}. {perde}, num segundo.', 'Errada. Essa doeu até em mim, {nome}.', 'Não é essa. Faltou tão pouco.'],
     tempo: ['Acabou o tempo. O relógio parou por você: leve {ganho}.', 'Tempo. Quem não decide também decide, {nome}.'],

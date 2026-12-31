@@ -5,3 +5,4 @@ testes/fotos/
 .DS_Store
 __pycache__/
 ferramentas/voz/ouvido/
+ferramentas/voz/obra/

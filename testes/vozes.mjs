@@ -15,9 +15,12 @@ function trecho(o, g) {
 for (const x of lista) {
   const g = I.falas[x.chave], ms = trecho(x.tela, g); if (!ms) continue; const q = g.slice(5), n = x.tipo === 'pergunta' ? 0 : x.tela.split(' ').length; // a pergunta já está na tela, sem legenda
   if (I.climas[g[4]] !== x.clima) ruim(x.tela, `clima ${I.climas[g[4]]}, e o roteiro pede ${x.clima}`); if (q.length !== n) ruim(x.tela, `${q.length} tempos para ${n} palavras`); if (q.some((t, i) => t < 0 || t < (q[i - 1] || 0) || t * 10 > ms)) ruim(x.tela, 'legenda fora de ordem: ' + q);
-  const letras = x.fala.replace(/[^\p{L}]/gu, '').length, ritmo = ms / letras; if (letras > 12 && (ritmo < 38 || ritmo > 230)) ruim(x.tela, `ritmo estranho: ${Math.round(ritmo)} ms por letra`);
+  const letras = (x.fala || '').replace(/[^\p{L}]/gu, '').length, ritmo = ms / letras; if (letras > 12 && (ritmo < 38 || ritmo > 230)) ruim(x.tela, `ritmo estranho: ${Math.round(ritmo)} ms por letra`);
 }
-const { palavras, semAcento } = DV.voz; let grafias = 0; for (const g of nomes) for (const n of g.grafias) { grafias++; const e = I.nomes[palavras(n).join(' ')] || I.nomes[palavras(semAcento(n)).join(' ')]; trecho('nome ' + n, e); }
+// Cada gravação de nome é de uma linha só de nomes.txt. Senão, “Mariá”, sem gravação, passaria por gravada com a voz de “Maria”.
+const { palavras, semAcento } = DV.voz, exata = n => I.nomes[palavras(n).join(' ')], lisa = n => I.nomes[palavras(semAcento(n)).join(' ')], dono = new Map(); let grafias = 0;
+for (const acha of [exata, lisa]) nomes.forEach((g, i) => { for (const n of g.grafias) { const e = acha(n); if (e && !dono.has(e + '')) dono.set(e + '', i); } });
+nomes.forEach((g, i) => { for (const n of g.grafias) { grafias++; const e = exata(n) || lisa(n); trecho('nome ' + n, e && dono.get(e + '') === i ? e : null); } });
 const sobra = Object.keys(I.falas).length - lista.length; if (sobra > 0) ruim('índice', `${sobra} falas a mais que o roteiro`);
 for (const f of readdirSync(PASTA)) if (f !== 'indice.json' && !I.arquivos.includes(f)) ruim(f, 'arquivo que ninguém usa');
 const peso = A.reduce((s, b) => s + b.length, 0), usado = [...usados.values()].reduce((s, n) => s + n, 0); if (usado !== peso) ruim('arquivos', `${peso - usado} bytes sem dono`);

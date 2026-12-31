@@ -23,13 +23,14 @@
   S.dorme = d => { if (!A || !A.suspend) return; d ? A.suspend().catch(() => {}) : A.resume().catch(() => {}); };
 
   // ---- a voz gravada ----
+  S.acorda = () => !A ? Promise.reject(new Error('sem áudio')) : A.state === 'running' ? Promise.resolve() : A.resume(); // uma ligação para o som do jogo: resolve quando ele volta
   S.decodifica = b => new Promise((ok, no) => { if (!A) return no(new Error('sem áudio')); const p = A.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); });
   S.fala = (partes, { eco: quanto = .3, ganho = 1, musica: resto = .25 } = {}) => { // partes: gravações já decodificadas e quando cada uma entra, em segundos
     if (!A || A.state === 'closed' || document.hidden) return null; const g = A.createGain(), t = A.currentTime + .03; g.gain.value = ganho; g.connect(vozes); ecoDaVoz.gain.setTargetAtTime(quanto, A.currentTime, .02); S.abaixa(resto);
     const fontes = partes.map(({ b, em }) => { const s = A.createBufferSource(); s.buffer = b; s.connect(g); s.start(t + em); return s; });
     return { para() { if (A.state === 'running') g.gain.setTargetAtTime(0, A.currentTime, .025); else g.disconnect(); for (const s of fontes) try { s.stop(A.currentTime + .15); } catch {} } }; // sai em um piscar, sem estalo
   };
-  S.volume = () => { if (!medidor || !medidor.getFloatTimeDomainData) return 0; medidor.getFloatTimeDomainData(amostra); let s = 0; for (const x of amostra) s += x * x; return Math.sqrt(s / amostra.length); }; // a boca dela segue este valor
+  S.volume = () => { if (!medidor || !medidor.getFloatTimeDomainData || A.state !== 'running') return 0; medidor.getFloatTimeDomainData(amostra); let s = 0; for (const x of amostra) s += x * x; return Math.sqrt(s / amostra.length); }; // a boca dela segue este valor
 
   // ---- instrumentos ----
   const env = (g, t, pico, ataque, dura, solta = .08) => { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(pico, t + ataque); g.gain.setTargetAtTime(0.0001, t + ataque + dura, solta); };

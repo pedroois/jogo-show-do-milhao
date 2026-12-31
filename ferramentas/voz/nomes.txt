@@ -195,7 +195,7 @@ Inácio, Inacio, Ignácio
 Irineu
 Ismael
 Israel
-Jacó
+Jakó: Jacó
 Jáquisson: Jackson, Jakson
 Jaime, Jayme
 Jeremias
@@ -392,7 +392,7 @@ Mari, Mary
 Nana
 Nanda
 Nando Reis
-Neto
+Néto: Neto
 Pepê
 Pê
 Rê
@@ -412,7 +412,7 @@ Vini
 Vitinho
 Vivi
 Vic, Vick
-Xande
+Chande: Xande
 Xuxa
 Zico
 Filho

@@ -82,7 +82,7 @@ def quando(tela, fala, ouvidas, dura):
 
 def monta(roteiro, pasta, tempos, destino):
     falta = [x['chave'] for x in roteiro['falas'] if not os.path.exists(f"{pasta}/{x['chave']}.mp3")] + [n for n in range(len(roteiro['nomes'])) if not os.path.exists(f'{pasta}/nome-{n}.mp3')]
-    if falta: print(f'faltam {len(falta)} gravações: {falta[:12]}', file=sys.stderr)
+    if falta: nome = {x['chave']: x['tela'] for x in roteiro['falas']}; print(f'{len(falta)} sem gravação:', ' | '.join(nome.get(k) or roteiro['nomes'][k]['grafias'][0] for k in falta[:8]) + (' | …' if len(falta) > 8 else ''), file=sys.stderr)
     ordem = sorted((x for x in roteiro['falas'] if x['chave'] not in falta), key=lambda x: (x['tipo'] == 'pergunta', x.get('nivel') or 0, x['grupo'], x['tipo'], str(x['linha'])))
     itens = [(x['chave'], 'v' if x['tipo'] != 'pergunta' else 'q', x) for x in ordem] + [(f'nome-{n}', 'n', g) for n, g in enumerate(roteiro['nomes']) if n not in falta]
     os.makedirs(destino, exist_ok=True)
@@ -106,9 +106,9 @@ def monta(roteiro, pasta, tempos, destino):
     for g, v in sorted(exatos.items(), key=lambda x: x[0] != liso(x[0])): nomes.setdefault(' '.join(palavras(liso(g))), v)  # Thomas antes de Thomás
     for g, v in exatos.items():  # com acento só quando muda a gravação: vô e vó
         if nomes[' '.join(palavras(liso(g)))] != v: nomes[g] = v
-    json.dump(dict(climas=climas, arquivos=arquivos, falas=falas, nomes=nomes), open(os.path.join(destino, 'indice.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(dict(climas=climas, arquivos=arquivos, falas=falas, nomes=nomes), open(os.path.join(destino, 'indice.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     peso = sum(os.path.getsize(os.path.join(destino, a)) for a in arquivos)
     print(f"{len(falas)} falas e {len(nomes)} nomes em {len(arquivos)} arquivos, {peso / 1e6:.1f} MB, {sum(v[3] for v in falas.values()) / 60000:.0f} min; índice com {os.path.getsize(os.path.join(destino, 'indice.json')) // 1024} KB")
 
 
-if __name__ == '__main__': monta(json.load(open(sys.argv[1])), sys.argv[2], json.load(open(sys.argv[3])), sys.argv[4])
+if __name__ == '__main__': monta(json.load(open(sys.argv[1], encoding='utf-8')), sys.argv[2], json.load(open(sys.argv[3], encoding='utf-8')), sys.argv[4])

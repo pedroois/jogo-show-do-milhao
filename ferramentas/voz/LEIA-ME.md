@@ -10,21 +10,21 @@ Ela não foi copiada nem clonada de ninguém: nasceu só dessa descrição, entr
 
 Mudou uma fala em `js/falas.js`, uma pergunta em `perguntas.json` ou um nome em `nomes.txt`? Ela aparece só na legenda até ser gravada.
 
-1. Se foi uma pergunta, escreva em `perguntas-faladas.json` como ela se lê em voz alta, com números, siglas e símbolos por extenso.
+1. Se foi uma pergunta com número, sigla ou símbolo, escreva em `perguntas-faladas.json` como ela se lê em voz alta: `"o enunciado, igual ao da tela": {"fala": "o mesmo, por extenso"}`. As outras são lidas como estão escritas. Em `"dificeis"` ficam as palavras que o modelo costuma errar e o jeito de escrevê-las para que soem certo.
 2. Prepare o computador, uma vez só: Python 3.10 ou mais novo, `node` e `ffmpeg` instalados, e `pip install voxcpm sherpa-onnx numpy scipy soundfile soxr`. Baixe também o reconhecedor de fala que confere as gravações ([sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.tar.bz2)) e deixe os arquivos dele em `ferramentas/voz/ouvido/`.
-3. Rode `python grava.py --lista` para ver o que falta e `python grava.py` para gravar. Ele tenta até quatro vezes cada fala, fica com a que o reconhecedor entendeu melhor, faz o acabamento e atualiza `vozes/`. Para refazer uma gravação de que você não gostou: `python grava.py --refaz "um trecho dela"`.
+3. Rode `python grava.py --lista` para ver o que falta e `python grava.py` para gravar. Ele tenta até quatro vezes cada fala, fica com a que o reconhecedor entendeu melhor, faz o acabamento e atualiza `vozes/`. Pode parar no meio com Ctrl+C: da próxima vez, ele continua dali. Para refazer uma gravação de que você não gostou: `python grava.py --refaz "um trecho dela"`.
 4. Confira com `node testes/vozes.mjs`, ouça as novas e publique.
 
 Ao escrever uma fala nova, pense no ouvido: uma letra sozinha some no meio da frase. “Era a A” soa como uma frase cortada e “vai de C” soa “vai dizer”; por isso ela sempre diz “a letra A”, “de letra C”.
 
-Sem placa de vídeo dá certo, mas é lento: alguns segundos de espera para cada segundo de fala.
+Sem placa de vídeo dá certo, mas precisa de uns 12 GB de memória livre. Num computador de quatro núcleos, abrir o modelo levou 15 segundos, e uma pergunta de 5 segundos levou outros 17.
 
 ## O que há aqui
 
 | Arquivo | O que faz |
 | --- | --- |
 | `roteiro.mjs` | lista tudo o que ela precisa dizer, com o texto da tela, o texto falado e o clima |
-| `perguntas-faladas.json` | as perguntas como se leem em voz alta |
+| `perguntas-faladas.json` | as perguntas que não se leem como estão escritas, e as palavras difíceis de cada uma |
 | `nomes.txt` | os nomes que ela sabe dizer; quem tem outro nome é chamado só na legenda |
 | `mestre/` | a voz e os climas, com o texto de cada gravação em `direcao.json` |
 | `grava.py` | grava, confere e junta |

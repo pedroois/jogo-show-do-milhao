@@ -49,8 +49,6 @@ A voz é artificial e foi inventada para o jogo: nasceu de uma descrição escri
 
 O endereço de cada gravação é o próprio texto da fala. Por isso, quem muda uma fala ou uma pergunta fica com ela só na legenda até gravar de novo; a voz nunca diz uma coisa diferente do que está escrito. O passo a passo para gravar está em `ferramentas/voz/LEIA-ME.md`, e `node testes/vozes.mjs` mostra o que falta.
 
-*Em andamento: as perguntas e os nomes de quem joga ainda estão sendo gravados. Por enquanto, eles aparecem só escritos.*
-
 ## Mudar as perguntas
 
 Em `perguntas.json`, cada linha é uma pergunta:
@@ -59,7 +57,7 @@ Em `perguntas.json`, cada linha é uma pergunta:
 {"id":"a-01-2","n":1,"c":"Geografia","q":"Pergunta?","a":["Certa","Errada","Errada","Errada"],"d":"Dica do Ponto.","f":"Curiosidade mostrada depois."}
 ```
 
-`n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir.
+`n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir. Uma pergunta nova ou com o enunciado mudado aparece só escrita, até ser gravada (veja “A voz da Áurea”).
 
 ## Testes
 
