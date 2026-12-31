@@ -1,8 +1,8 @@
 // Toques rápidos, recargas e trocas de tela na hora errada. node testes/corridas.cjs [parte/de] [filtro]
-const { E, novo, abre, txt, roda, ate, v, jogando, toca, certa, trava, carta, fase, ok, corre } = require('./nucleo.cjs');
+const { E, novo, abre, txt, roda, ate, v, jogando, pousa, toca, certa, trava, carta, fase, ok, corre } = require('./nucleo.cjs');
 const VIG = () => { window.__bat = 0; const t = setInterval(() => { if (window.DV && DV.som && !DV.som.__v) { DV.som.__v = 1; const c = DV.som.coracao; DV.som.coracao = (...a) => { window.__bat++; return c(...a); }; } }, 20); };
 const bate = async (p, x, y, ms = 50) => { await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await roda(p, ms); await p.cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }; // toque num ponto fixo, sem esperar nada
-const meio = async (p, sel, i = 0) => { const b = await p.locator(sel).nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+const meio = async (p, sel, i = 0) => { await pousa(p, sel, i); const b = await p.locator(sel).nth(i).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
 const some = (p, o) => p.evaluate(o => { Object.defineProperty(document, 'hidden', { value: o, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, o);
 const entra = async p => { await toca(p, '#b-entrar'); await jogando(p); };
 const congela = async p => { await p.clock.pauseAt(await p.evaluate(() => Date.now() + 500)); }; // daqui em diante o tempo só anda quando o teste manda

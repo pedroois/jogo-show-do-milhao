@@ -113,7 +113,7 @@
     if (modo === 'nova') { fase('valendo'); S.para(.12); est.plano('medio', true); est.cara('apresenta'); const ms = n < 4 ? 1300 : n < 7 ? 1650 : 2000; S.valendo(f); slam('Valendo', curto(D.valendo(j)), ms); est.cam.treme = 4 + n * .5; await comFala(ms, n < D.ULTIMA && diz('valendo' + n)); if (v !== vez) return; }
     fase('pergunta'); topo(); pinta(); est.cara('le'); if (modo !== 'retoma') S.ficha(); const q = $('pergunta'); q.style.opacity = 1; if (!calmo() && q.animate) q.animate([{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
     const le = modo !== 'retoma' && falada(), foca = () => q.focus({ preventScroll: true }); if (!le) foca(); const lida = le && await recita(P.q); if (v !== vez) return; if (le) foca(); // o foco faz o leitor de tela ler a pergunta: só depois dela
-    if (!lida) await pausa(n < 4 ? 520 : n < 7 ? 800 : 1150); if (v !== vez) return; vem('mudou', 'soltou', 'metade', 'pressa', 'quase', 'fugiu');
+    if (!lida) await pausa(n < 4 ? 520 : n < 7 ? 800 : 1150); if (v !== vez) return; vem('mudou', 'soltou', 'metade', 'pressa', 'quase', 'fugiu'); V.prepara([D.espia('pressa', dados({ resta: 8 }))], quem()); // se ela ainda estiver falando aos dez segundos, a frase do fim é outra: busca as duas
     for (let i = 0; i < 4; i++) { teclas[i].classList.remove('apagada'); teclas[i].classList.add(j.perg.cortadas.includes(j.perg.ordem[i]) ? 'cortada' : 'acende'); S.tecla(i); if (!cedinho) await pausa(n < 4 ? 90 : 170); if (v !== vez) return; }
     est.cara('espera'); S.trilha(f); proxCara = 5; marcou = performance.now() + 550; if (D.naMesa(j)) usa('cartas'); else libera(); // quem saiu com as cartas na mesa volta para elas
   }
@@ -167,7 +167,7 @@
   for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { if (cedinho && cedinho.e.pointerId === e.pointerId) cedinho = null; }, { passive: true, capture: true });
   function larga() {
     if (!dedo) return; const d = dedo; dedo = null; teclas[d.i].style.setProperty('--p', 0); corpo.classList.remove('segurando');
-    if (d.on) { S.solta(); S.semCoracao(); est.plano('medio'); est.barrasA = 0; est.cara('duvida'); if (rel.resta > 10 && M.relogio) corpo.classList.remove('pressa'); else if (M.relogio && rel.resta > 0) S.coracao(116, .55); if (d.p > .22) diz('soltou'); }
+    if (d.on) { S.solta(); S.semCoracao(); est.plano('medio'); est.barrasA = 0; est.cara('duvida'); if (rel.resta > 10 && M.relogio) corpo.classList.remove('pressa'); else if (M.relogio && rel.resta > 0) S.coracao(116, .55); if (d.p > .22) { diz('soltou'); vem('soltou'); } }
     if (M.relogio && rel.resta <= 0 && aceita) acabou();
   }
 
@@ -286,7 +286,11 @@
   }
   function sopra() { const p = $('ponto'); p.lastElementChild.textContent = P.d; p.hidden = false; }
   async function ponto(v) { const dita = diz('ponto'); est.cara('duvida', { olharX: .9, olharY: -.4, vira: .3 }); S.ponto(); await dita; if (v !== vez) return; S.ponto(); j.perg.dica = true; j.ajudas.ponto = 0; ajudas(); salva(); cala(); sopra(); $('ouve').textContent = 'No ponto: ' + P.d; await pausa(300); est.cara('espera'); }
-  async function pula(v) { const c = D.certa(j); j.ajudas.pula--; j.perg = null; salva(true); ajudas(); const era = diz('constar', { certa: LETRAS[c] }); teclas[c].classList.add('certa'); await comFala(1500, era); if (v !== vez) return; const dita = diz(j.ajudas.pula ? 'pula' : 'ultimoPulo'); S.ficha(); est.tween(520, u => { est.fichaVira = u * 2; }).then(() => { est.fichaVira = 0; }); if (!calmo()) for (const b of teclas) b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-110%)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); await comFala(420, dita); if (v === vez) pergunta('pulo'); }
+  async function pula(v) {
+    const c = D.certa(j); j.ajudas.pula--; j.perg = null; salva(true); const nova = { ...j, usadas: [...j.usadas], cats: [...j.cats] }; V.prepara([D.sorteia(nova, banco, vistos).q]); // sorteia já: enquanto ela conta a resposta desta, dá tempo de buscar a voz da próxima
+    ajudas(); const era = diz('constar', { certa: LETRAS[c] }); teclas[c].classList.add('certa'); await comFala(1500, era); if (v !== vez) return; const dita = diz(j.ajudas.pula ? 'pula' : 'ultimoPulo'); S.ficha(); est.tween(520, u => { est.fichaVira = u * 2; }).then(() => { est.fichaVira = 0; }); if (!calmo()) for (const b of teclas) b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-110%)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); await comFala(420, dita); if (v !== vez) return;
+    Object.assign(j, { perg: nova.perg, usadas: nova.usadas, cats: nova.cats, resta: null }); pergunta('pulo');
+  }
 
   // ---- fim do programa ----
   let fim = null; const soma = o => Object.values(o).reduce((a, b) => a + b, 0);
