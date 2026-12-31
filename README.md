@@ -13,7 +13,7 @@ No iPhone, abra o link no Safari, toque em Compartilhar e depois em **Adicionar 
 - **Tocar** numa letra marca. **Segurar** até ela encher trava. Travou, não tem volta.
 - **Errou**, perde o que não garantiu. **Parou**, leva o que ganhou. **Relógio** zerou, é como parar.
 - **Garantir** guarda o que está na mão. Uma vez só, a partir de R$ 5 mil.
-- Quatro ajudas, uma vez cada: **Corta** (saem duas erradas), **Plateia** (a plateia vota), **Ponto** (sopram uma dica) e **Troca** (outra pergunta, do mesmo valor).
+- Quatro ajudas: **Cartas** (vire uma de quatro: o rei não tira nada, o ás tira uma errada, o dois tira duas e o três tira as três), **Plateia** (a plateia vota), **Ponto** (sopram uma dica) e **Pular** (outra pergunta, do mesmo valor). Os pulos são três por programa; as outras, uma vez cada.
 
 ## Abrir no computador
 

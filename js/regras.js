@@ -15,7 +15,9 @@ window.DV = window.DV || {};
   // “5 a 2”, “30 mil” e “17 anos” não se partem no fim da linha
   const cola = t => t.replace(/(\d) (a|por|x) (?=\d)/g, '$1\u00a0$2\u00a0').replace(/(\d) (?=mil|bilh|anos?|m[eê]s|dias?|horas?|minutos?|segundos?|quil|metros?|cent[ií]|cm|graus|reais|d[oó]lar|poleg|mega|por cento)/g, '$1\u00a0').replace(/R\$ (?=\d)/g, 'R$\u00a0');
 
-  const novo = nome => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome, n: 1, ganho: 0, garantido: 0, garantiu: false, ajudas: { corta: 1, plateia: 1, ponto: 1, troca: 1 }, usadas: [], cats: [], tempos: [], perg: null, intervalo: false });
+  const AJUDAS = { cartas: 1, plateia: 1, ponto: 1, pula: 3 }; // quantas vezes cada uma vale por programa
+  const novo = nome => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome, n: 1, ganho: 0, garantido: 0, garantiu: false, ajudas: { ...AJUDAS }, usadas: [], cats: [], tempos: [], perg: null, intervalo: false });
+  const emDia = g => { const a = g.ajudas; if (a && 'troca' in a) g.ajudas = { cartas: a.corta, plateia: a.plateia, ponto: a.ponto, pula: AJUDAS.pula - (a.troca ? 0 : 1) }; return g; }; // partida guardada quando ainda havia Corta e uma Troca só
   const embaralha = (a, R = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // Sorteia uma pergunta do degrau, de preferência inédita e de assunto diferente das últimas duas.
@@ -27,8 +29,12 @@ window.DV = window.DV || {};
   }
   const certa = j => j.perg.ordem.indexOf(0); // a primeira alternativa do banco é a certa; aqui, a posição dela na tela
 
-  function corta(j, R = Math.random) { // tira duas erradas; a mais tentadora costuma ficar
-    const erradas = [1, 2, 3].filter(k => !j.perg.cortadas.includes(k)), fica = R() < .6 && erradas.includes(1) ? 1 : erradas[Math.floor(R() * erradas.length)]; j.perg.cortadas = erradas.filter(k => k !== fica); j.ajudas.corta = 0; return j.perg.cortadas.map(k => j.perg.ordem.indexOf(k));
+  // As quatro cartas: o rei (0) não tira nenhuma errada, o ás tira uma, o dois tira duas e o três tira as três.
+  // A ordem fica guardada na partida: quem recarrega a página encontra as mesmas cartas na mesa.
+  function cartas(j, R = Math.random) { j.ajudas.cartas = 0; j.perg.cartas = embaralha([0, 1, 2, 3], R); }
+  const naMesa = j => !!(j.perg && j.perg.cartas) && j.perg.virada == null; // já foram dadas, e falta escolher uma
+  function vira(j, k, R = Math.random) { // quando sobra errada, a mais tentadora costuma ficar
+    j.perg.virada = k; const n = j.perg.cartas[k], fila = R() < .6 ? [1, ...embaralha([2, 3], R)] : embaralha([1, 2, 3], R); j.perg.cortadas = fila.slice(3 - n); return n;
   }
   function plateia(j, R = Math.random) { // a plateia sabe as fáceis e se divide nas difíceis
     const sabe = [0, .93, .89, .84, .76, .69, .61, .53, .47, .42, .38, .35, .33][j.n], vivos = [0, 1, 2, 3].filter(k => !j.perg.cortadas.includes(k)), ruido = () => (R() + R() + R() - 1.5) * .16;
@@ -39,5 +45,5 @@ window.DV = window.DV || {};
   const garante = j => { j.garantido = j.ganho; j.garantiu = true; };
   const seErrar = j => PREMIOS[j.garantido], naMao = j => PREMIOS[j.ganho], valendo = j => PREMIOS[j.n];
 
-  Object.assign(DV, { PREMIOS, EXTENSO, ULTIMA, TEMPO, SEGURAR, luzDe, reais, falado, cheio, cola, novo, sorteia, certa, corta, plateia, acertou, garante, seErrar, naMao, valendo, embaralha });
+  Object.assign(DV, { PREMIOS, EXTENSO, ULTIMA, TEMPO, SEGURAR, AJUDAS, luzDe, reais, falado, cheio, cola, novo, emDia, sorteia, certa, cartas, naMesa, vira, plateia, acertou, garante, seErrar, naMao, valendo, embaralha });
 }

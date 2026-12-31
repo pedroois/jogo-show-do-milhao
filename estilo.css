@@ -163,10 +163,36 @@ claude-share:not(:defined){display:none}
 #ajudas svg{width:26px;height:26px}
 #ajudas button.pronta{background:var(--acao);color:var(--sobre);animation:pulsa .6s infinite alternate}
 @keyframes pulsa{to{transform:scale(1.045)}}
+#ajudas button{position:relative}#ajudas button b{position:absolute;top:-7px;right:-4px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--luz2);color:var(--fundo);box-shadow:0 0 0 2.5px var(--painel);font-size:14px;font-weight:850;line-height:22px;text-align:center;font-variant-numeric:tabular-nums}
+#ajudas button[aria-disabled=true] b{display:none}
 #ajudas button[aria-disabled=true]{opacity:.34;text-decoration:line-through;text-decoration-thickness:2px}
 #b-naosaber{display:none;margin-top:8px}
 .curiosa #b-naosaber{display:block}.curiosa #ajudas,.curiosa #seg,.curiosa #led i{display:none}
 .coberta #pergunta,.coberta #teclas{visibility:hidden}
+
+/* as quatro cartas, no lugar das letras */
+.cartas #teclas>.tecla{visibility:hidden}.cartas #ajudas{opacity:.3}
+#cartas{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,96px));justify-content:center;align-content:center;gap:12px 10px;transition:opacity .22s,transform .24s}
+#cartas.sai{opacity:0;transform:translateY(26px)}
+#cartas p{grid-column:1/-1;min-height:2.6em;display:grid;place-content:center;text-align:center;font-size:14.5px;font-weight:600;line-height:1.3;text-wrap:balance;color:var(--luz2)}
+#cartas:has(.virada) p{font-size:19px;font-weight:800;font-stretch:88%}
+.carta{aspect-ratio:5/7;border-radius:11px;perspective:640px;animation:da .36s cubic-bezier(.2,1.15,.4,1) both;animation-delay:calc(var(--i)*95ms);transition:scale .3s cubic-bezier(.2,1.4,.4,1),opacity .3s}
+@keyframes da{from{opacity:0;transform:translate(calc((1.5 - var(--i))*84px),-210px) rotate(calc(var(--i)*11deg - 17deg)) scale(.72)}}
+.carta:active{scale:.96}.carta.fora{opacity:.42}.carta.fora.virada{opacity:.62}.carta.escolhida{scale:1.13;z-index:2}
+.carta>span{display:block;position:relative;width:100%;height:100%;border-radius:inherit;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.45,0,.2,1)}
+.carta.virada>span{transform:rotateY(180deg)}
+.costas,.frente{position:absolute;inset:0;border-radius:inherit;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.costas{display:grid;place-items:center;background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(255,255,255,.09) 5px 6px),var(--meio);box-shadow:inset 0 0 0 3px var(--luz2),inset 0 0 0 6px var(--fundo),0 5px 0 rgba(0,0,0,.42);color:var(--luz2)}
+.costas svg{width:54%;height:auto;aspect-ratio:1}
+.costas::after{content:"";position:absolute;inset:-20% 60% -20% -40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.42),transparent);transform:skewX(-18deg);animation:brilho 2.8s infinite;animation-delay:calc(var(--i)*.16s + .9s)}
+@keyframes brilho{0%{translate:0}34%,100%{translate:420%}}
+.carta.escolhida .costas{box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 6px var(--fundo),0 0 26px 3px var(--luz)}
+.frente{transform:rotateY(180deg);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:6px 7px;background:#FFFAF0;color:#1B0F12;box-shadow:0 5px 0 rgba(0,0,0,.42)}
+.frente.as,.frente.tres{color:#CF1230}
+.frente b{justify-self:start;font-size:22px;font-weight:900;font-stretch:78%;line-height:1}.frente b:last-child{justify-self:end;rotate:180deg}
+.frente>span{display:grid;place-content:center;gap:3px}
+.frente svg{fill:currentColor;stroke:none;width:clamp(28px,8.6vw,38px);height:auto;aspect-ratio:1}
+.frente.dois svg{width:clamp(21px,6.2vw,27px)}.frente.tres svg{width:clamp(15px,4.3vw,19px)}
 
 /* resposta travada, câmera fechada nela */
 #travada{position:relative;z-index:2;background:#000;padding:14px 16px calc(var(--pe) + 22px)}

@@ -11,7 +11,7 @@
     if (txt(m.nome)) r.nome = m.nome.slice(0, 14); for (const k of ['som', 'voz', 'relogio', 'segurar']) if (typeof m[k] === 'boolean') r[k] = m[k];
     if (Array.isArray(m.placar)) r.placar = m.placar.filter(l => l && txt(l.nome) && num(l.valor) && num(l.certas) && num(l.quando)).map(({ nome, valor, certas, quando, id }) => ({ nome, valor, certas, quando, ...txt(id) && { id } }));
     if (Array.isArray(m.vistos)) r.vistos = m.vistos.filter(txt); if (Array.isArray(m.fins)) r.fins = m.fins.filter(f => Array.isArray(f) && txt(f[0]) && num(f[1]) && num(f[2])).map(f => f.slice(0, 3));
-    let g = m.jogo; if (txt(g)) try { g = JSON.parse(g); } catch {} if (g && typeof g === 'object') r.jogo = { id: 'antiga ' + (g.usadas || [])[0], ...g }; if (num(m.quando)) r.quando = m.quando; return r;
+    let g = m.jogo; if (txt(g)) try { g = JSON.parse(g); } catch {} if (g && typeof g === 'object') r.jogo = DV.emDia({ id: 'antiga ' + (g.usadas || [])[0], ...g }); if (num(m.quando)) r.quando = m.quando; return r;
   }
   N.le = () => { try { return limpa(JSON.parse(localStorage.getItem(CHAVE))); } catch { return {}; } };
   const poe = m => { aqui = N.traco(m); quando = m.quando; try { localStorage.setItem(CHAVE, JSON.stringify(m)); } catch {} };
