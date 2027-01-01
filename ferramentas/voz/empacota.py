@@ -83,11 +83,11 @@ def quando(tela, fala, ouvidas, dura):
 def monta(roteiro, pasta, tempos, destino):
     falta = [x['chave'] for x in roteiro['falas'] if not os.path.exists(f"{pasta}/{x['chave']}.mp3")] + [n for n in range(len(roteiro['nomes'])) if not os.path.exists(f'{pasta}/nome-{n}.mp3')]
     if falta: nome = {x['chave']: x['tela'] for x in roteiro['falas']}; print(f'{len(falta)} sem gravação:', ' | '.join(nome.get(k) or roteiro['nomes'][k]['grafias'][0] for k in falta[:8]) + (' | …' if len(falta) > 8 else ''), file=sys.stderr)
-    ordem = sorted((x for x in roteiro['falas'] if x['chave'] not in falta), key=lambda x: (x['tipo'] == 'pergunta', x.get('nivel') or 0, x['grupo'], x['tipo'], str(x['linha'])))
-    itens = [(x['chave'], 'v' if x['tipo'] != 'pergunta' else 'q', x) for x in ordem] + [(f'nome-{n}', 'n', g) for n, g in enumerate(roteiro['nomes']) if n not in falta]
+    ordem = sorted((x for x in roteiro['falas'] if x['chave'] not in falta), key=lambda x: (x['grupo'], x['tipo'], str(x['linha'])))
+    itens = [(x['chave'], 'v', x) for x in ordem] + [(f'nome-{n}', 'n', g) for n, g in enumerate(roteiro['nomes']) if n not in falta]
     os.makedirs(destino, exist_ok=True)
     for f in os.listdir(destino):
-        if re.fullmatch(r'[vqn]\d+(-\w+)?\.mp3|indice\.json', f): os.remove(os.path.join(destino, f))
+        if re.fullmatch(r'[vn]\d+(-\w+)?\.mp3|indice\.json', f): os.remove(os.path.join(destino, f))
     arquivos, onde, atual, lote = [], {}, None, b''
     def fecha():
         nonlocal lote
@@ -101,7 +101,7 @@ def monta(roteiro, pasta, tempos, destino):
         t = tempos[ident]; ms = round(t['dura'] * 1000)
         if letra != 'n':
             if x['clima'] not in climas: climas.append(x['clima'])
-            falas[ident] = onde[ident] + [ms, climas.index(x['clima'])] + ([] if letra == 'q' else t.get('quando') or quando(x['tela'], x['fala'], t.get('palavras', []), t['dura'])); continue  # a pergunta já está inteira na tela: não tem legenda para acompanhar
+            falas[ident] = onde[ident] + [ms, climas.index(x['clima'])] + (t.get('quando') or quando(x['tela'], x['fala'], t.get('palavras', []), t['dura'])); continue
         for grafia in x['grafias']: exatos.setdefault(' '.join(palavras(grafia)), onde[ident] + [ms])
     for g, v in sorted(exatos.items(), key=lambda x: x[0] != liso(x[0])): nomes.setdefault(' '.join(palavras(liso(g))), v)  # Thomas antes de Thomás
     for g, v in exatos.items():  # com acento só quando muda a gravação: vô e vó

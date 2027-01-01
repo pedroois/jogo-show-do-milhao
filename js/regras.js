@@ -21,11 +21,12 @@ window.DV = window.DV || {};
   const embaralha = (a, R = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   // Sorteia uma pergunta do degrau, de preferência inédita e de assunto diferente das últimas duas.
+  // vistos guarda a ordem em que as perguntas saíram. Quando não há mais inéditas no degrau, o sorteio é só entre as que saíram há mais tempo.
   function sorteia(j, banco, vistos, R = Math.random) {
     const nivel = banco.filter(p => p.n === j.n && !j.usadas.includes(p.id)); let livres = nivel.filter(p => !vistos.has(p.id));
-    if (!livres.length) { nivel.forEach(p => vistos.delete(p.id)); livres = nivel; }
+    if (!livres.length) { const ordem = new Map([...vistos].map((id, i) => [id, i])); livres = nivel.sort((a, b) => ordem.get(a.id) - ordem.get(b.id)).slice(0, Math.ceil(nivel.length / 3)); }
     const rec = j.cats.slice(-2), outras = livres.filter(p => !rec.includes(p.c)), fonte = outras.length ? outras : livres, p = fonte[Math.floor(R() * fonte.length)];
-    j.perg = { id: p.id, ordem: embaralha([0, 1, 2, 3], R), cortadas: [], votos: null, dica: false }; j.usadas.push(p.id); j.cats.push(p.c); vistos.add(p.id); return p;
+    j.perg = { id: p.id, ordem: embaralha([0, 1, 2, 3], R), cortadas: [], votos: null, dica: false }; j.usadas.push(p.id); j.cats.push(p.c); vistos.delete(p.id); vistos.add(p.id); return p;
   }
   const certa = j => j.perg.ordem.indexOf(0); // a primeira alternativa do banco é a certa; aqui, a posição dela na tela
 

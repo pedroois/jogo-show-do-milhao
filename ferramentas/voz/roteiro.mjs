@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'; import { basename } from 'node:path'; im
 const RAIZ = new URL('../../', import.meta.url), le = f => readFileSync(new URL(f, RAIZ), 'utf8'), AQUI = new URL('.', import.meta.url);
 const mundo = { localStorage: { getItem: () => null, setItem() {} }, fetch: () => Promise.reject(new Error('sem rede')), setTimeout, clearTimeout, console }; mundo.window = mundo; vm.createContext(mundo);
 for (const f of ['js/regras.js', 'js/falas.js', 'js/voz.js']) vm.runInContext(le(f), mundo);
-export const DV = mundo.DV, { PREMIOS, FALAS, reais, cola } = DV, { palavras, chave, semAcento } = DV.voz;
+export const DV = mundo.DV, { PREMIOS, FALAS, reais } = DV, { palavras, chave, semAcento } = DV.voz;
 
 // ---- números e letras por extenso ----
 const UM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'], DEZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'], CEM = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
@@ -30,7 +30,7 @@ export const CLIMA = {
   intervalo: 'suspense', voltamos: 'calma', ligou: 'provoca', fugiu: 'ameaca', venceu: 'festa', fimVenceu: 'calma', fimParou: 'calma', fimZerou: 'calma', fimSalvou: 'calma', fimPerdeu: 'ameaca', fimCedo: 'provoca',
 };
 
-const tomadas = new Map(), fala = t => t && t.replace(/\u00a0/g, ' ');
+const tomadas = new Map(), fala = t => t.replace(/\u00a0/g, ' ');
 function grava(tela, falada, o) { const c = chave(palavras(tela)); if (tomadas.has(c)) { const x = tomadas.get(c); if (palavras(x.tela).join(' ') !== palavras(tela).join(' ')) throw new Error(`duas frases com o mesmo endereço: ${x.tela} | ${tela}`); return; } tomadas.set(c, { chave: c, tela, fala: fala(falada), ...o }); }
 const enche = (t, k, v) => t.replaceAll(`{${k}}`, v), quais = t => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map(m => m[1]))];
 function pedaco(tipo, t, i) { // um trecho sem {nome}: grava uma vez para cada combinação das lacunas. Se forem mais de cinco, grava cada frase à parte, e a que não tem lacuna uma vez só
@@ -40,11 +40,6 @@ function pedaco(tipo, t, i) { // um trecho sem {nome}: grava uma vez para cada c
   for (const [a, b] of casos) grava(a, b.replace(/^\p{Ll}|(?<=[.!?]\s)\p{Ll}/gu, c => c.toUpperCase()).replace(/,$/, '…'), { tipo, linha: i, clima: CLIMA[tipo], grupo: L.includes('perde') ? 'valores' : tipo });
 }
 for (const [tipo, L] of Object.entries(FALAS)) { if (!CLIMA[tipo]) throw new Error('sem clima: ' + tipo); L.forEach((t, i) => { for (const p of t.split(/\s*\{nome\}[,.!?…]*\s*/)) if (palavras(p).length) pedaco(tipo, p.replace(/,$/, '.'), i); }); }
-
-// ---- perguntas: lidas como estão escritas. As que têm número, sigla ou símbolo têm o texto falado em perguntas-faladas.json, no endereço do próprio enunciado: se a pergunta muda, ele deixa de valer ----
-// Sem texto falado, a fala vai como null: não dá para gravar, e uma gravação já feita continua valendo.
-const falado = JSON.parse(le('ferramentas/voz/perguntas-faladas.json')), enganosa = /[\d$%ºª°&+/=@#]|\p{Lu}{2}|(?<!\p{L})[B-DF-NP-Z](?!\p{L})/u;
-for (const p of JSON.parse(le('perguntas.json'))) { const x = falado[p.q] || {}; grava(cola(p.q), x.fala || (enganosa.test(p.q) ? null : p.q.replace(/[“”"]/g, '')), { tipo: 'pergunta', linha: p.id, clima: 'pergunta', grupo: 'pergunta', nivel: p.n, dificeis: x.dificeis || [] }); }
 
 // ---- nomes: um por linha, com as grafias de mesmo som; antes de dois-pontos, a pronúncia quando a grafia engana. A pronúncia também vale como grafia: há quem se chame Iuri ----
 export const nomes = le('ferramentas/voz/nomes.txt').split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => { const m = l.trim().match(/^(?:([^:]+):\s*)?(.+)$/), grafias = m[2].split(/\s*,\s*/); return { fala: m[1] || grafias[0], grafias: [...new Set(m[1] ? [...grafias, m[1]] : grafias)] }; });

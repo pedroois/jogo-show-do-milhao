@@ -28,6 +28,8 @@
   N.melhores = (...L) => { const m = new Map(), vale = (a, b) => b.valor - a.valor || b.certas - a.certas || a.quando - b.quando; for (const l of L.flat()) { const k = l.id || l.quando + l.nome, o = m.get(k); if (!o || vale(l, o) < 0) m.set(k, l); } return [...m.values()].sort((a, b) => vale(a, b) || (a.nome < b.nome ? -1 : 1)).slice(0, 5); };
   N.encerradas = (...L) => { const m = new Map(); for (const [id, q, certas] of L.flat()) { const o = m.get(id) || [id, 0, 0]; m.set(id, [id, Math.max(q, o[1]), Math.max(certas, o[2])]); } return [...m.values()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 40); };
 
+  N.emOrdem = (velhas, novas) => { const s = new Set(velhas); for (const id of novas) { s.delete(id); s.add(id); } return s; }; // perguntas vistas, da que saiu há mais tempo para a última
+
   // aqui: o que esta tela tem. la: o que a conta tem. Só vai para a conta o campo que está diferente, e assim uma tela que ficou parada não apaga o que andou em outra.
   N.traco = m => Object.fromEntries(CAMPOS.map(k => [k, JSON.stringify(m[k])]));
   const falta = () => CAMPOS.filter(k => aqui[k] !== undefined && !(la && la[k] === aqui[k]));

@@ -1,5 +1,5 @@
 // Confere as gravações da Áurea, sem navegador: node testes/vozes.mjs
-// Toda fala, pergunta e nome precisa de um trecho no índice, e cada trecho precisa ser um MP3 inteiro, com a legenda na ordem e dentro da duração.
+// Toda fala e todo nome precisam de um trecho no índice, e cada trecho precisa ser um MP3 inteiro, com a legenda na ordem e dentro da duração.
 import { readFileSync, readdirSync, existsSync } from 'node:fs'; import { lista, nomes, DV } from '../ferramentas/voz/roteiro.mjs';
 const PASTA = new URL('../vozes/', import.meta.url); if (!existsSync(new URL('indice.json', PASTA))) { console.log('sem gravações: o jogo usa só a legenda'); process.exit(1); }
 const I = JSON.parse(readFileSync(new URL('indice.json', PASTA))), A = I.arquivos.map(f => readFileSync(new URL(f, PASTA))), ruins = [], faltam = [], ruim = (o, q) => { ruins.push(`${o}: ${q}`); }, usados = new Map();
@@ -13,9 +13,9 @@ function trecho(o, g) {
   if (d < 0) return ruim(o, 'não é um MP3 inteiro'); if (Math.abs(d - ms) > 120) ruim(o, `dura ${Math.round(d)} ms, e o índice diz ${ms}`); if (ms < 250 || ms > 22000) ruim(o, `duração estranha: ${ms} ms`); usados.set(arq + ':' + ini, n); return ms;
 }
 for (const x of lista) {
-  const g = I.falas[x.chave], ms = trecho(x.tela, g); if (!ms) continue; const q = g.slice(5), n = x.tipo === 'pergunta' ? 0 : x.tela.split(' ').length; // a pergunta já está na tela, sem legenda
+  const g = I.falas[x.chave], ms = trecho(x.tela, g); if (!ms) continue; const q = g.slice(5), n = x.tela.split(' ').length;
   if (I.climas[g[4]] !== x.clima) ruim(x.tela, `clima ${I.climas[g[4]]}, e o roteiro pede ${x.clima}`); if (q.length !== n) ruim(x.tela, `${q.length} tempos para ${n} palavras`); if (q.some((t, i) => t < 0 || t < (q[i - 1] || 0) || t * 10 > ms)) ruim(x.tela, 'legenda fora de ordem: ' + q);
-  const letras = (x.fala || '').replace(/[^\p{L}]/gu, '').length, ritmo = ms / letras; if (letras > 12 && (ritmo < 38 || ritmo > 230)) ruim(x.tela, `ritmo estranho: ${Math.round(ritmo)} ms por letra`);
+  const letras = x.fala.replace(/[^\p{L}]/gu, '').length, ritmo = ms / letras; if (letras > 12 && (ritmo < 38 || ritmo > 230)) ruim(x.tela, `ritmo estranho: ${Math.round(ritmo)} ms por letra`);
 }
 // Cada gravação de nome é de uma linha só de nomes.txt. Senão, “Mariá”, sem gravação, passaria por gravada com a voz de “Maria”.
 const { palavras, semAcento } = DV.voz, exata = n => I.nomes[palavras(n).join(' ')], lisa = n => I.nomes[palavras(semAcento(n)).join(' ')], dono = new Map(); let grafias = 0;

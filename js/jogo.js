@@ -62,7 +62,7 @@
   }
   // Espera a voz começar: se a gravação não chegar a tempo, a cena segue só com a legenda. Devolve true se a pessoa pulou a fala antes disso.
   async function soltaVoz(voz) { const marca = performance.now(), fica = () => {}; esperas.add(fica); voz.soou = await voz.toca(); esperas.delete(fica); const pulada = pulou > marca; if (!pulada && voz.soou !== null) est.fala(voz.dura); return pulada; }
-  async function recita(texto) { const voz = V.ensaia(texto, quem()); if (!voz) return false; cala(); if (await soltaVoz(voz)) return true; if (voz.soou === false) { est.fala(0); return false; } await pausa(voz.dura); return true; } // só a voz: o texto já está na tela. false: ela não leu, então basta o tempo de olhar
+  async function recita(texto) { const voz = V.ensaia(texto, quem()); if (!voz) return; cala(); if (await soltaVoz(voz)) return; if (voz.soou === false) return est.fala(0); await pausa(voz.dura); } // só a voz: o texto já está na tela
   const falada = () => V.ligada && V.tem && !S.mudo, comFala = (ms, linha) => Promise.all([pausa(ms), falada() && linha]); // com a voz ligada, ela termina a frase
   const diz = (tipo, extra) => mostra(D.fala(tipo, dados(extra)));
   const vem = (...tipos) => { const d = dados(); V.prepara(tipos.flatMap(t => (d.letra ? [d.letra] : [...LETRAS]).map(letra => D.espia(t, { ...d, letra }))), quem()); }; // busca antes as gravações do que ela deve dizer daqui a pouco
@@ -105,15 +105,14 @@
   async function pergunta(modo = 'nova') { // nova, pulo ou retoma
     const v = ++vez, n = j.n, f = D.luzDe(n), mudou = +corpo.dataset.faixa !== f || modo === 'retoma'; aceita = curiosa = false; dedo = cedinho = null; rel.anda = false; desarma();
     if (!j.perg) { D.sorteia(j, banco, vistos); j.resta = null; } j.tela = 'pergunta'; salva(); if (modo !== 'pulo') cala(); est.calma(); est.nivel = n - 1;
-    rel.total = D.TEMPO[n]; rel.resta = Math.min(j.resta || rel.total, rel.total); rel.gasto = rel.total - rel.resta; rel.metade = rel.resta < rel.total * .5; rel.pressa = false; monta(); est.anel = { modo: 'relogio', frac: rel.resta / rel.total }; if (modo !== 'retoma') V.prepara([P.q]); vem('valendo' + n, 'escolheu', 'rapido');
+    rel.total = D.TEMPO[n]; rel.resta = Math.min(j.resta || rel.total, rel.total); rel.gasto = rel.total - rel.resta; rel.metade = rel.resta < rel.total * .5; rel.pressa = false; monta(); est.anel = { modo: 'relogio', frac: rel.resta / rel.total }; vem('valendo' + n, 'escolheu', 'rapido');
     if (n === D.ULTIMA && modo === 'nova') { // a última: ela manda, e o estúdio apaga
       fase('valendo'); S.para(.3); est.plano('aberto', true); est.cara('seria'); await diz('valendo12'); if (v !== vez) return; S.chave(); est.mestreA = 0; await pausa(1100); if (v !== vez) return; S.chave(); luz(3, true); est.mestre = .2; est.mestreA = 1; est.celulares = 1; est.cam.treme = 3; await pausa(900); if (v !== vez) return;
     } else if (mudou) { luz(f, modo === 'nova'); if (modo === 'nova') { S.chave(); est.pisque(D.LUZ[f].luz2, .55); est.cam.treme = 3; } }
     est.celulares = n === D.ULTIMA ? 1 : 0;
     if (modo === 'nova') { fase('valendo'); S.para(.12); est.plano('medio', true); est.cara('apresenta'); const ms = n < 4 ? 1300 : n < 7 ? 1650 : 2000; S.valendo(f); slam('Valendo', curto(D.valendo(j)), ms); est.cam.treme = 4 + n * .5; await comFala(ms, n < D.ULTIMA && diz('valendo' + n)); if (v !== vez) return; }
     fase('pergunta'); topo(); pinta(); est.cara('le'); if (modo !== 'retoma') S.ficha(); const q = $('pergunta'); q.style.opacity = 1; if (!calmo() && q.animate) q.animate([{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
-    const le = modo !== 'retoma' && falada(), foca = () => q.focus({ preventScroll: true }); if (!le) foca(); const lida = le && await recita(P.q); if (v !== vez) return; if (le) foca(); // o foco faz o leitor de tela ler a pergunta: só depois dela
-    if (!lida) await pausa(n < 4 ? 520 : n < 7 ? 800 : 1150); if (v !== vez) return; vem('mudou', 'soltou', 'metade', 'pressa', 'quase', 'fugiu'); V.prepara([D.espia('pressa', dados({ resta: 8 }))], quem()); // se ela ainda estiver falando aos dez segundos, a frase do fim é outra: busca as duas
+    q.focus({ preventScroll: true }); await pausa(n < 4 ? 520 : n < 7 ? 800 : 1150); if (v !== vez) return; vem('mudou', 'soltou', 'metade', 'pressa', 'quase', 'fugiu'); V.prepara([D.espia('pressa', dados({ resta: 8 }))], quem()); // se ela ainda estiver falando aos dez segundos, a frase do fim é outra: busca as duas
     for (let i = 0; i < 4; i++) { teclas[i].classList.remove('apagada'); teclas[i].classList.add(j.perg.cortadas.includes(j.perg.ordem[i]) ? 'cortada' : 'acende'); S.tecla(i); if (!cedinho) await pausa(n < 4 ? 90 : 170); if (v !== vez) return; }
     est.cara('espera'); S.trilha(f); proxCara = 5; marcou = performance.now() + 550; if (D.naMesa(j)) usa('cartas'); else libera(); // quem saiu com as cartas na mesa volta para elas
   }
@@ -287,9 +286,7 @@
   function sopra() { const p = $('ponto'); p.lastElementChild.textContent = P.d; p.hidden = false; }
   async function ponto(v) { const dita = diz('ponto'); est.cara('duvida', { olharX: .9, olharY: -.4, vira: .3 }); S.ponto(); await dita; if (v !== vez) return; S.ponto(); j.perg.dica = true; j.ajudas.ponto = 0; ajudas(); salva(); cala(); sopra(); $('ouve').textContent = 'No ponto: ' + P.d; await pausa(300); est.cara('espera'); }
   async function pula(v) {
-    const c = D.certa(j); j.ajudas.pula--; j.perg = null; salva(true); const nova = { ...j, usadas: [...j.usadas], cats: [...j.cats] }; V.prepara([D.sorteia(nova, banco, vistos).q]); // sorteia já: enquanto ela conta a resposta desta, dá tempo de buscar a voz da próxima
-    ajudas(); const era = diz('constar', { certa: LETRAS[c] }); teclas[c].classList.add('certa'); await comFala(1500, era); if (v !== vez) return; const dita = diz(j.ajudas.pula ? 'pula' : 'ultimoPulo'); S.ficha(); est.tween(520, u => { est.fichaVira = u * 2; }).then(() => { est.fichaVira = 0; }); if (!calmo()) for (const b of teclas) b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-110%)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); await comFala(420, dita); if (v !== vez) return;
-    Object.assign(j, { perg: nova.perg, usadas: nova.usadas, cats: nova.cats, resta: null }); pergunta('pulo');
+    const c = D.certa(j); j.ajudas.pula--; j.perg = null; salva(true); ajudas(); const era = diz('constar', { certa: LETRAS[c] }); teclas[c].classList.add('certa'); await comFala(1500, era); if (v !== vez) return; const dita = diz(j.ajudas.pula ? 'pula' : 'ultimoPulo'); S.ficha(); est.tween(520, u => { est.fichaVira = u * 2; }).then(() => { est.fichaVira = 0; }); if (!calmo()) for (const b of teclas) b.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateX(-110%)', opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }); await comFala(420, dita); if (v === vez) pergunta('pulo');
   }
 
   // ---- fim do programa ----
@@ -380,7 +377,7 @@
     if (!c) { if (primeira && (M.placar.length || M.jogo)) anota(); return; }
     const capa = corpo.dataset.fase === 'inicio', emJogo = viva(), retrato = () => JSON.stringify([M.nome, M.jogo, M.placar]), era = retrato();
     const base = velha || c.quando > aoAbrir.quando && D.memoria.traco(aoAbrir); if (base) for (const k of ['nome', 'som', 'fala', 'relogio', 'segurar']) if (k in c && JSON.stringify(M[k]) === base[k]) M[k] = c[k]; // o que a pessoa mudou aqui continua valendo
-    M.fins = D.memoria.encerradas(c.fins, M.fins); M.placar = D.memoria.melhores(c.placar, M.placar); vistos = new Set([...c.vistos, ...vistos]); M.vistos = [...vistos]; M.quando = Math.max(M.quando, c.quando);
+    M.fins = D.memoria.encerradas(c.fins, M.fins); M.placar = D.memoria.melhores(c.placar, M.placar); vistos = c.quando < M.quando ? D.memoria.emOrdem(c.vistos, vistos) : D.memoria.emOrdem(vistos, c.vistos); M.vistos = [...vistos]; M.quando = Math.max(M.quando, c.quando); // a lista de quem gravou por último vale como a mais recente; no empate, a da conta, para duas telas chegarem à mesma
     const segue = g => g && !M.fins.some(x => x[0] === g.id && x[2] >= g.ganho) ? g : null, eu = segue(emJogo ? j : M.jogo), ela = segue(boa(c.jogo)); let fica = eu || ela;
     if (eu && ela && eu.id === ela.id) { const d = ela.ganho - eu.ganho || (ela.em || 0) - (eu.em || 0); fica = d > 0 || !d && !emJogo ? ela : eu; }
     else if (eu && ela) { // duas partidas, e só cabe uma: o que a outra tinha na mão vai para o placar, e ela se encerra. Quem está jogando só perde o lugar se mal começou

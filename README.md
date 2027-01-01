@@ -45,9 +45,9 @@ Ao publicar uma mudança nos arquivos de `js/` ou no `estilo.css`, aumente o nú
 
 ## A voz da Áurea
 
-A voz é artificial e foi inventada para o jogo: nasceu de uma descrição escrita, sem imitar nem copiar a voz de ninguém. As falas foram gravadas uma vez, com o modelo aberto [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (licença Apache 2.0), e ficam em `vozes/`. O jogo só toca as gravações: não gera voz no aparelho, não usa serviço pago e não manda nada para lugar nenhum. A legenda continua sempre na tela, e quem preferir desliga a voz nas opções.
+A voz é artificial e foi inventada para o jogo: nasceu de uma descrição escrita, sem imitar nem copiar a voz de ninguém. As falas foram gravadas uma vez, com o modelo aberto [VoxCPM2](https://github.com/OpenBMB/VoxCPM) (licença Apache 2.0), e ficam em `vozes/`. O jogo só toca as gravações: não gera voz no aparelho, não usa serviço pago e não manda nada para lugar nenhum. A legenda continua sempre na tela, e quem preferir desliga a voz nas opções. Ela não lê as perguntas: gravar uma por uma deixaria o jogo pesado.
 
-O endereço de cada gravação é o próprio texto da fala. Por isso, quem muda uma fala ou uma pergunta fica com ela só na legenda até gravar de novo; a voz nunca diz uma coisa diferente do que está escrito. O passo a passo para gravar está em `ferramentas/voz/LEIA-ME.md`, e `node testes/vozes.mjs` mostra o que falta.
+O endereço de cada gravação é o próprio texto da fala. Por isso, quem muda uma fala fica com ela só na legenda até gravar de novo; a voz nunca diz uma coisa diferente do que está escrito. O passo a passo para gravar está em `ferramentas/voz/LEIA-ME.md`, e `node testes/vozes.mjs` mostra o que falta.
 
 ## Mudar as perguntas
 
@@ -57,7 +57,7 @@ Em `perguntas.json`, cada linha é uma pergunta:
 {"id":"a-01-2","n":1,"c":"Geografia","q":"Pergunta?","a":["Certa","Errada","Errada","Errada"],"d":"Dica do Ponto.","f":"Curiosidade mostrada depois."}
 ```
 
-`n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir. Uma pergunta nova ou com o enunciado mudado aparece só escrita, até ser gravada (veja “A voz da Áurea”).
+`n` é o degrau, de 1 (R$ 1 mil) a 12 (R$ 1 milhão). A primeira alternativa é sempre a certa; o jogo embaralha na hora. O `id` não pode se repetir.
 
 ## Testes
 

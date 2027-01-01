@@ -17,7 +17,6 @@ PAUSAS = {  # quanto dura o silêncio depois de cada sinal, em ms: (mínimo, má
     'suspense': {**_P, '.': (750, 950), '?': (750, 950), '!': (600, 800), ',': (130, 280), ':': (600, 850), '-': (500, 750), '…': (1150, 1500)},
     'revela_bem': {**_P, '!': (250, 400), '.': (320, 480)},
     'revela_mal': {**_P, '.': (700, 900), ',': (120, 260), '…': (1000, 1300)},
-    'pergunta': {**_P, '.': (420, 600), '?': (380, 560), ',': (130, 260), ':': (380, 560)},
     'festa': {**_P, '!': (300, 450), ',': (110, 260), '.': (380, 550)},
 }
 PAUSAS.update(veredito=PAUSAS['suspense'], pressa=PAUSAS['provoca'], ordem=PAUSAS['provoca'], nome=PAUSAS['calma'])
@@ -42,7 +41,7 @@ def filtro_k():
         vh = 10 ** (g / 20); vb = vh ** .4996667741545416; return [(vh + vb * k / q + k * k) / a0, 2 * (k * k - vh) / a0, (vh - vb * k / q + k * k) / a0] + a
     return np.array([bi(1681.974450955533, .7071752369554196, 3.999843853973347), bi(38.13547087602444, .5003270373238773)])
 def volume(y):
-    """LUFS só da voz: quadros de 50 ms a até 15 dB da média da própria fala, para “Duvido.” e uma pergunta longa saírem iguais"""
+    """LUFS só da voz: quadros de 50 ms a até 15 dB da média da própria fala, para “Duvido.” e uma frase longa saírem iguais"""
     k = signal.sosfilt(filtro_k(), np.concatenate([y, np.zeros(int(.05 * SR))])); e = uniform_filter1d(k * k, int(.05 * SR), mode='constant')[::int(.01 * SR)]; e = e[e > 1e-7 * max(e.max(), 1e-12)]; m = e.mean()
     for _ in range(3): m = e[e > m * 10 ** -1.5].mean()
     return float(-.691 + 10 * np.log10(m))

@@ -43,12 +43,6 @@
    "festa-11",
    "bem-11"
   ],
-  "pergunta": [
-   "pergunta-15"
-  ],
-  "pergunta_alta": [
-   "pergunta2-16"
-  ],
   "nome": [
    "nome-13",
    "nome-11"
@@ -98,14 +92,6 @@
   "nome-13": {
    "texto": "Fernanda. Olhe para mim, Fernanda. Eu quero ver se você tem coragem.",
    "wav": "nome-13.flac"
-  },
-  "pergunta-15": {
-   "texto": "Preste atenção na pergunta. Qual destas cidades brasileiras fica mais longe do mar?",
-   "wav": "pergunta-15.flac"
-  },
-  "pergunta2-16": {
-   "texto": "Atenção. Em que cidade brasileira fica o teatro mais antigo ainda em funcionamento? Pense com calma.",
-   "wav": "pergunta2-16.flac"
   },
   "provoca-11": {
    "texto": "Você parece muito seguro. Que bonito. Vamos ver quanto tempo isso dura.",

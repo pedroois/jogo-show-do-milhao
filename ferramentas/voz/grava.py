@@ -4,7 +4,7 @@
   python grava.py --lista                mostra o que seria gravado, sem gravar
 Pode parar no meio: cada gravação pronta fica guardada em obra/, e da próxima vez ele continua dali.
 A voz e o tom de cada clima vêm das gravações em mestre/. O resto do passo a passo está no LEIA-ME.md."""
-import argparse, json, os, re, shutil, subprocess, sys, tempfile, time, zlib
+import argparse, json, os, shutil, subprocess, sys, tempfile, time, zlib
 import empacota
 AQUI = os.path.dirname(os.path.abspath(__file__)); VOZES, MESTRE, OBRA = AQUI + '/../../vozes', AQUI + '/mestre', AQUI + '/obra'
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('--refaz', metavar='TRECHO'); p.add_argument('--lista', action='store_true'); p.add_argument('--tentativas', type=int, default=4)
@@ -13,7 +13,7 @@ p.add_argument('--modelo', default=os.environ.get('VOXCPM', 'openbmb/VoxCPM2'), 
 le = lambda f: json.load(open(f, encoding='utf-8')); r = subprocess.run(['node', AQUI + '/roteiro.mjs'], stdout=subprocess.PIPE, encoding='utf-8')
 if r.returncode: sys.exit('Não consegui montar o roteiro. O motivo está logo acima.')
 R, D = json.loads(r.stdout), le(MESTRE + '/direcao.json'); I = le(VOZES + '/indice.json') if os.path.exists(VOZES + '/indice.json') else dict(climas=[], arquivos=[], falas={}, nomes={})
-itens = [dict(id=x['chave'], fala=x['fala'], tela=[x['tela'].replace('\u00a0', ' ')], clima='pergunta_alta' if x['tipo'] == 'pergunta' and x['nivel'] >= 7 else x['clima'], dificeis=x.get('dificeis') or []) for x in R['falas']] + [dict(id=f'nome-{n}', fala=x['fala'] + '.', tela=x['grafias'], clima='nome', dificeis=[]) for n, x in enumerate(R['nomes'])]
+itens = [dict(id=x['chave'], fala=x['fala'], tela=[x['tela'].replace('\u00a0', ' ')], clima=x['clima']) for x in R['falas']] + [dict(id=f'nome-{n}', fala=x['fala'] + '.', tela=x['grafias'], clima='nome') for n, x in enumerate(R['nomes'])]
 
 prontas = {x['chave']: v for x in R['falas'] if (v := I['falas'].get(x['chave'])) and I['climas'][v[4]] == x['clima']}; donos = {}  # mudou o clima, grava de novo
 for sem_acento in (False, True):  # cada gravação de nome é de uma linha só, e a grafia exata vem primeiro. Senão, “Mariá” passaria por gravada com a voz de “Maria”
@@ -28,10 +28,9 @@ def da_obra(x):
     try: o = le(f"{OBRA}/{x['id']}.json")
     except (OSError, ValueError): return None
     return o if (o['fala'], o['clima']) == (x['fala'], x['clima']) and os.path.exists(f"{OBRA}/{x['id']}.mp3") else None
-quer = [x for x in itens if (any(a.refaz.lower() in t.lower() for t in [x['fala'] or '', *x['tela']]) if a.refaz else x['id'] not in prontas)]; mudas = [x['tela'][0] for x in quer if not x['fala']]; falta = [x for x in quer if x['fala'] and not da_obra(x)]
+quer = [x for x in itens if (any(a.refaz.lower() in t.lower() for t in [x['fala'], *x['tela']]) if a.refaz else x['id'] not in prontas)]; falta = [x for x in quer if not da_obra(x)]
 if a.refaz and not quer: sys.exit(f'Nenhuma fala tem “{a.refaz}”.')
 print(f'{len(prontas)} prontas, {len(falta)} para gravar' + (f', {n} guardadas de uma rodada que parou no meio' if (n := sum(bool(da_obra(x)) for x in itens)) else ''))
-if mudas: print('Estas têm número, sigla ou símbolo. Escreva em perguntas-faladas.json como se leem em voz alta:', *mudas, sep='\n  ')
 if a.lista: [print(' ', x['clima'], '|', x['fala']) for x in falta]; sys.exit()
 
 duvidosas = []
@@ -59,11 +58,9 @@ def grava():
     for n, x in enumerate(falta, 1):
         tons = D['climas'][x['clima']]; melhor = None
         for t in range(a.tentativas):
-            g = D['guias'][tons[t % len(tons)]]; fala = x['fala']
-            if t > 1:  # não saiu direito: escreve as palavras difíceis do jeito que soam
-                for de, para in x['dificeis']: fala = re.sub(r'(?<!\w)' + re.escape(de) + r'(?!\w)', para, fala)
+            g = D['guias'][tons[t % len(tons)]]
             torch.manual_seed(zlib.crc32(f"{x['id']}/{t}/{rodada}".encode()))
-            try: y = m.generate(text=fala.replace('…', '...'), prompt_wav_path=f"{MESTRE}/{g['wav']}", prompt_text=g['texto'], reference_wav_path=f"{MESTRE}/{D['mestre']}", cfg_value=D['cfg'], inference_timesteps=D['passos']); sf.write(OBRA + '/tentativa.wav', y, sr); acaba.acaba(OBRA + '/tentativa.wav', x['fala'], x['clima'].split('_alta')[0], OBRA + '/tentativa.mp3'); dura, ouvidas = ouve(OBRA + '/tentativa.mp3')
+            try: y = m.generate(text=x['fala'].replace('…', '...'), prompt_wav_path=f"{MESTRE}/{g['wav']}", prompt_text=g['texto'], reference_wav_path=f"{MESTRE}/{D['mestre']}", cfg_value=D['cfg'], inference_timesteps=D['passos']); sf.write(OBRA + '/tentativa.wav', y, sr); acaba.acaba(OBRA + '/tentativa.wav', x['fala'], x['clima'], OBRA + '/tentativa.mp3'); dura, ouvidas = ouve(OBRA + '/tentativa.mp3')
             except Exception as e: print(f"   {x['fala']} | tentativa {t + 1} perdida: {e}", flush=True); continue
             e = min(erro(f, ouvidas) for f in [x['fala'], *x['tela']]) + (.05 if np.sqrt(np.mean(np.square(y[-sr // 100:]))) > .025 else 0)  # o reconhecedor escreve “Washington”, e não “Uóchinton”. Às vezes o modelo para antes da hora: quem acaba no meio do som perde pontos
             if melhor is None or e < melhor[0]: melhor = e, dura, ouvidas; os.replace(OBRA + '/tentativa.mp3', f"{OBRA}/{x['id']}.mp3")

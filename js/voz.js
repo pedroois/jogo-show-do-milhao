@@ -7,7 +7,7 @@
   // Como cada clima soa no estúdio: volume e eco da voz, quanto sobra da música embaixo dela, o silêncio antes de ela falar (ms) e o tempo que a música leva para voltar (s).
   // O silêncio de “provoca” é maior que o tempo de segurar uma letra: quem já encosta segurando não ouve só um pedaço de sílaba.
   const CLIMAS = {
-    calma: { ganho: 1, eco: .3, musica: .15, antes: 0, volta: .3 }, provoca: { ganho: 1, eco: .35, musica: .26, antes: 290, volta: .3 }, pergunta: { ganho: 1, eco: .15, musica: .24, antes: 0, volta: .3 },
+    calma: { ganho: 1, eco: .3, musica: .15, antes: 0, volta: .3 }, provoca: { ganho: 1, eco: .35, musica: .26, antes: 290, volta: .3 },
     ameaca: { ganho: 1, eco: .65, musica: .18, antes: 220, volta: .45 }, suspense: { ganho: .94, eco: .8, musica: .12, antes: 420, volta: .6 }, veredito: { ganho: .94, eco: .85, musica: .1, antes: 350, volta: .6 }, pressa: { ganho: 1.05, eco: .4, musica: .26, antes: 0, volta: .3 }, ordem: { ganho: 1, eco: .4, musica: .26, antes: 0, volta: .3 },
     revela_bem: { ganho: 1.12, eco: .5, musica: .32, antes: 0, volta: .2 }, revela_mal: { ganho: .96, eco: .7, musica: .14, antes: 260, volta: .5 }, festa: { ganho: 1.15, eco: .9, musica: .3, antes: 0, volta: .2 },
   };
